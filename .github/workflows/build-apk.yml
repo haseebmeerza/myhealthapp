@@ -32,6 +32,13 @@ jobs:
           sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application#' $M
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
           for d in icons/*; do cp "$d"/*.png "android/app/src/main/res/$(basename "$d")/"; done
+      - name: Same signing key every time (a new APK installs over the old one and keeps its data) and a rising version number
+        working-directory: apk
+        run: |
+          mkdir -p ~/.android
+          cp debug.keystore ~/.android/debug.keystore
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          grep -n "versionCode" android/app/build.gradle
       - name: Build the APK
         working-directory: apk
         run: |
