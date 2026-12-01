@@ -626,6 +626,7 @@
         <div class="bar">
           <label class="btn-3d btn-teal" for="fs">📷 Scan with camera</label>
           <label class="btn-3d btn-white" for="fu">⬆ Upload images / PDFs</label>
+          <button class="btn-3d btn-white span2" onclick="openAll()">📁 All files in one table (<span id="allCnt">0</span>) · delete</button>
           <button class="btn-3d btn-white span2" onclick="syncNow()">🔄 Sync with Google Sheet</button>
         </div>
       </div>
@@ -633,6 +634,21 @@
       <div class="card">
         <h2>Recently added</h2>
         <div class="table-wrap" id="recRecent"></div>
+      </div>
+    </div>
+
+    <!-- all files -->
+    <div id="recAll" style="display:none">
+      <div class="bar"><button class="btn-3d btn-white span2" onclick="closeCat()">◀ All record folders</button></div>
+      <div class="card">
+        <h2>All uploaded files <span class="badge" id="allBadge"></span></h2>
+        <input type="text" id="allQ" placeholder="Search title, file name, notes…" oninput="renderAll()">
+        <label class="f">Folder<select id="allF" onchange="renderAll()"></select></label>
+        <div class="bar">
+          <button class="btn-3d btn-white" id="allTog" onclick="toggleAll()">☑ Select all shown</button>
+          <button class="btn-3d btn-red" id="allDel" onclick="delSelected()" disabled>🗑 Delete selected (0)</button>
+        </div>
+        <div class="table-wrap" id="allList"></div>
       </div>
     </div>
 
@@ -762,7 +778,8 @@
         <button class="btn-3d btn-teal active-tab" onclick="switchAnalysis('mri', this)">🧲 Brain MRI Analysis</button>
         <button class="btn-3d btn-white" onclick="switchAnalysis('ct', this)">🩻 CT Scan Comparison</button>
         <button class="btn-3d btn-white" onclick="switchAnalysis('meds', this)">💊 Medicine & Hormone Analysis</button>
-        <button class="btn-3d btn-white" onclick="switchAnalysis('eye', this)">👁️ Eye (OCT/VF) & EEG</button>
+        <button class="btn-3d btn-white" onclick="switchAnalysis('eye', this)">👁️ Eye (OCT / Visual Fields)</button>
+        <button class="btn-3d btn-white" onclick="switchAnalysis('eeg', this)">⚡ EEG</button>
       </div>
 
       <div class="bar" style="margin-top:0">
@@ -883,7 +900,7 @@
 
       <!-- PANEL 4: EYE & EEG -->
       <div id="panel-eye" class="analysis-panel">
-        <h3 style="margin-top:0; color:#15803d;">👁️ Neuro-Ophthalmology (Visual Fields / OCT) & Neurology (EEG)</h3>
+        <h3 style="margin-top:0; color:#15803d;">👁️ Neuro-Ophthalmology (Visual Fields / OCT)</h3>
         <div class="table-wrap">
           <table>
             <thead>
@@ -907,6 +924,23 @@
                 <td>Retinal Nerve Fiber Layer (RNFL) thickness unchanged</td>
                 <td>Confirms zero ongoing optic nerve compression or tumor regrowth.</td>
               </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div id="panel-eeg" class="analysis-panel">
+        <h3 style="margin-top:0; color:#15803d;">⚡ Neurology (EEG)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Modality</th>
+                <th>Timeline</th>
+                <th>Progression / Outcome</th>
+                <th>Clinical Summary</th>
+              </tr>
+            </thead>
+            <tbody>
               <tr>
                 <td>62-Min Awake/Sleep EEG</td>
                 <td>22-Oct-2022</td>
@@ -1192,7 +1226,7 @@
 
     document.getElementById('btnPrev').disabled = (navIndex <= 0);
     document.getElementById('btnNext').disabled = (navIndex >= navHistory.length - 1);
-    if (sectionId === 'records') { upCat = null; renderRecords(); }
+    if (sectionId === 'records') { upCat = null; allView = false; renderRecords(); }
     if (sectionId === 'settings') renderSettings();
     if (sectionId === 'doctors') renderDoctors();
     document.querySelectorAll('.bottom-nav button').forEach(b => b.classList.toggle('on', b.dataset.target === sectionId));
@@ -1200,7 +1234,7 @@
   }
 
   function navigateTo(sectionId) {
-    if (navHistory[navIndex] === sectionId) return;
+    if (navHistory[navIndex] === sectionId) { if (sectionId === 'records') renderSection('records'); return; }
     navHistory = navHistory.slice(0, navIndex + 1);
     navHistory.push(sectionId);
     navIndex++;
@@ -1273,12 +1307,12 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const fd=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(d||'');return m?m[3]+'-'+MON[+m[2]-1]+'-'+m[1]:'No date'};
-const SEC=[['rx','Prescription'],['lab','Lab Reports'],['mri','MRI'],['ct','CT Scan'],['eye','Eye & EEG'],['dx','Diagnosis & Hospital Reports'],['scan','Other Papers']];
+const SEC=[['rx','Prescription'],['lab','Lab Reports'],['mri','MRI'],['ct','CT Scan'],['eye','Eye (OCT / Visual Fields)'],['eeg','EEG'],['dx','Diagnosis & Hospital Reports'],['scan','Other Papers']];
 const sn=id=>(SEC.find(s=>s[0]===id)||[0,id])[1];
 const TAG='\n§§',COUNTRIES=['UAE','Pakistan','Other'],LEG={first:'dx',treat:'dx',uae:'scan',pk:'scan',o1:'scan',o2:'scan',o3:'scan'};
 let cfg={name:'Mominah Haseeb Mirza',dx:'',dob:'',key:'',url:'',pin:'',auto:true,names:{},...(()=>{try{return JSON.parse(localStorage.getItem('cfg')||'{}')}catch(e){return {}}})()};
 const sv=()=>{localStorage.setItem('cfg',JSON.stringify(cfg));cfgBackup()};
-let R=[],card={},U={},sync={s:'wait',t:''},upCat=null,curRec=null;
+let R=[],card={},U={},sync={s:'wait',t:''},upCat=null,allView=false,sel=new Set(),curRec=null;
 const nowT=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',4200)}
 let pjs=null;
@@ -1320,10 +1354,10 @@ function loadPdfJs(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
 async function showPdf(b,el){el.classList.add('pdf');el.textContent='Loading PDF…';const lib=await loadPdfJs(),doc=await lib.getDocument({data:new Uint8Array(await b.arrayBuffer())}).promise,n=Math.min(doc.numPages,30),w=Math.max(280,(el.clientWidth||600)-10),dpr=Math.min(window.devicePixelRatio||1,2);el.textContent='';
 for(let i=1;i<=n;i++){const pg=await doc.getPage(i),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:(w/v0.width)*dpr}),cv=document.createElement('canvas');cv.width=v.width;cv.height=v.height;cv.style.cssText='width:100%;display:block;margin-bottom:6px';el.appendChild(cv);await pg.render({canvasContext:cv.getContext('2d'),viewport:v}).promise}
 if(doc.numPages>n){const p=document.createElement('p');p.className='mu';p.textContent='Showing the first '+n+' of '+doc.numPages+' pages. Use Open / download for the rest.';el.appendChild(p)}}
-const guess=n=>{n=n.toLowerCase();return /\bmri\b/.test(n)?'mri':/\bct\b|ct.?scan/.test(n)?'ct':/presc|\brx\b/.test(n)?'rx':/\blab|blood|cbc|hormone|cortisol|thyroid|\btest/.test(n)?'lab':/\beye\b|\boct\b|visual|\beeg\b|ophth/.test(n)?'eye':/diagnos|first|initial|treat|surgery|radio|biopsy/.test(n)?'dx':null},gcn=n=>/uae|dubai|abu.?dhabi|sharjah/i.test(n)?'UAE':/pak|lahore|karachi|islamabad/i.test(n)?'Pakistan':'';
+const guess=n=>{n=n.toLowerCase();return /\bmri\b/.test(n)?'mri':/\bct\b|ct.?scan/.test(n)?'ct':/presc|\brx\b/.test(n)?'rx':/\blab|blood|cbc|hormone|cortisol|thyroid|\btest/.test(n)?'lab':/\beeg\b/.test(n)?'eeg':/\beye\b|\boct\b|visual|ophth/.test(n)?'eye':/diagnos|first|initial|treat|surgery|radio|biopsy/.test(n)?'dx':null},gcn=n=>/uae|dubai|abu.?dhabi|sharjah/i.test(n)?'UAE':/pak|lahore|karachi|islamabad/i.test(n)?'Pakistan':'';
 const b64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(f)});
 async function img(f,max,q){const bm=await createImageBitmap(f),k=Math.min(1,max/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)}
-const PROMPT=`This file is part of the medical records of a patient with craniopharyngioma. Choose exactly one section id: rx = prescriptions and medicine lists; lab = blood tests and laboratory reports (hormones, cortisol, thyroid, sodium, CBC and similar); mri = MRI reports or films; ct = CT scan reports or films; eye = eye reports (OCT, visual field, vision tests, ophthalmology) and EEG reports; dx = diagnosis letters or summaries, first or initial reports, biopsy, surgery, radiotherapy, hospital treatment and follow-up summaries; scan = anything else (X-ray, doctor notes, other papers). Give "country" as UAE, Pakistan or Other from the letterhead, hospital name, address or currency (empty string if unclear). If it is a prescription, give "rx" as a list of every medicine you can clearly read, each as {"medicine":"name as written","formula":"generic name / active ingredient","dosage":"strength, how often, for how long, as written","use":"what it is generally used for, 2 to 6 words"}; never guess unreadable medicines. If it is an MRI or CT, give "scan" (body part and type, e.g. Brain MRI with contrast) and "findings" (the result or impression in one or two plain sentences taken from the report; empty if there is no text). If this is a prescription, doctor note or hospital paper (it may be handwritten), read the printed letterhead or stamp and also give "doctor":{"name":"","qualification":"","hospital":"","phone":"","address":""} using only what is clearly visible (empty strings otherwise, never guess). Also fill "emergency" only with what is clearly written in this document: "blood" (ABO and Rh group, e.g. B+), "weight_kg" (number only), "allergies" (only if allergies, or no known allergies, are stated), "hospital_id" (the patient MR or hospital number), "diagnosis" (one short plain line with the diagnosis or main treatment history written here). Use empty strings for anything not clearly written; never guess. Reply with JSON only: {"section":"id","title":"short title","date":"YYYY-MM-DD of the document or empty","summary":"one line","country":"","rx":[],"scan":"","findings":"","doctor":{},"emergency":{"blood":"","weight_kg":"","allergies":"","hospital_id":"","diagnosis":""}}`;
+const PROMPT=`This file is part of the medical records of a patient with craniopharyngioma. Choose exactly one section id: rx = prescriptions and medicine lists; lab = blood tests and laboratory reports (hormones, cortisol, thyroid, sodium, CBC and similar); mri = MRI reports or films; ct = CT scan reports or films; eye = eye reports (OCT, visual field, vision tests, ophthalmology); eeg = EEG brain-wave reports; dx = diagnosis letters or summaries, first or initial reports, biopsy, surgery, radiotherapy, hospital treatment and follow-up summaries; scan = anything else (X-ray, doctor notes, other papers). Give "country" as UAE, Pakistan or Other from the letterhead, hospital name, address or currency (empty string if unclear). If it is a prescription, give "rx" as a list of every medicine you can clearly read, each as {"medicine":"name as written","formula":"generic name / active ingredient","dosage":"strength, how often, for how long, as written","use":"what it is generally used for, 2 to 6 words"}; never guess unreadable medicines. If it is an MRI or CT, give "scan" (body part and type, e.g. Brain MRI with contrast) and "findings" (the result or impression in one or two plain sentences taken from the report; empty if there is no text). If this is a prescription, doctor note or hospital paper (it may be handwritten), read the printed letterhead or stamp and also give "doctor":{"name":"","qualification":"","hospital":"","phone":"","address":""} using only what is clearly visible (empty strings otherwise, never guess). Also fill "emergency" only with what is clearly written in this document: "blood" (ABO and Rh group, e.g. B+), "weight_kg" (number only), "allergies" (only if allergies, or no known allergies, are stated), "hospital_id" (the patient MR or hospital number), "diagnosis" (one short plain line with the diagnosis or main treatment history written here). Use empty strings for anything not clearly written; never guess. Reply with JSON only: {"section":"id","title":"short title","date":"YYYY-MM-DD of the document or empty","summary":"one line","country":"","rx":[],"scan":"","findings":"","doctor":{},"emergency":{"blood":"","weight_kg":"","allergies":"","hospital_id":"","diagnosis":""}}`;
 /* AI = Google Gemini (free key from aistudio.google.com/app/apikey). The model is chosen automatically from what the key can use. */
 const KEYRE=/^(AIza|AQ\.)[A-Za-z0-9._\-]{20,}$/,hasKey=()=>KEYRE.test(cfg.key||''),wait=ms=>new Promise(r=>setTimeout(r,ms));let gl=null;
 const GAPI='https://generativelanguage.googleapis.com/v1beta/';
@@ -1347,28 +1381,49 @@ async function pc(){snap();try{await api({a:'card',card})}catch(e){toast('Saved 
 function foot(){const e=$('#liveStatus');if(!e)return;const none=!(cfg.url&&cfg.pin),n=none?'none':(navigator.onLine?sync.s:'off');const T={ok:['#22c55e','LIVE · Google Sheet & Drive · '+R.length+' records · synced '+sync.t],off:['#ef4444','OFFLINE · showing the last saved copy'],wait:['#f59e0b','Connecting…'],none:['#f59e0b','Not connected · add server link & PIN in Settings']}[n];e.innerHTML='<span class="status-dot" style="background:'+T[0]+'"></span>'+esc(T[1])}
 
 /* ---- uploads ---- */
-const CATS=[['rx','💊','Prescription','meds'],['lab','🧪','Lab Reports',''],['mri','🧲','MRI','mri'],['ct','🩻','CT Scan','ct'],['eye','👁️','Eye & EEG','eye'],['dx','📋','Diagnosis & Hospital Reports',''],['scan','📎','Other Papers','']];
+const CATS=[['rx','💊','Prescription','meds'],['lab','🧪','Lab Reports',''],['mri','🧲','MRI','mri'],['ct','🩻','CT Scan','ct'],['eye','👁️','Eye (OCT / Visual Fields)','eye'],['eeg','⚡','EEG','eeg'],['dx','📋','Diagnosis & Hospital Reports',''],['scan','📎','Other Papers','']];
 const catOf=k=>CATS.find(c=>c[0]===k),cnt=k=>R.filter(r=>sc(r)===k).length,byDate=(a,b)=>(b.date||'').localeCompare(a.date||'');
 function recTable(L,showSec){return `<table><thead><tr><th>Date</th><th>Title</th>${showSec?'<th>Folder</th>':''}<th>Country</th><th></th></tr></thead><tbody>${L.map(r=>`<tr><td style="white-space:nowrap">${fd(r.date)}</td><td><strong>${esc(r.title)}</strong><div class="mu">${esc(txt(r).slice(0,90))}</div></td>${showSec?`<td>${esc(sn(sc(r)))}</td>`:''}<td>${esc(cn(r))||'—'}</td><td><a class="doc-link" onclick="openRec('${esc(r.id)}')">Open</a></td></tr>`).join('')}</tbody></table>`}
-function openCat(k){upCat=k;renderRecords();window.scrollTo({top:0,behavior:'smooth'})}
-function closeCat(){upCat=null;renderRecords();window.scrollTo({top:0,behavior:'smooth'})}
+function openCat(k){upCat=k;allView=false;renderRecords();window.scrollTo({top:0,behavior:'smooth'})}
+function closeCat(){upCat=null;allView=false;renderRecords();window.scrollTo({top:0,behavior:'smooth'})}
 function gotoAnalysis(id){navigateTo('analysis');const b=document.querySelector(`.analysis-selector button[onclick*="'${id}'"]`);if(b)switchAnalysis(id,b)}
 function renderRecords(){
  $('#upBadge').textContent=R.length+' online';
- const home=!upCat;$('#recHome').style.display=home?'':'none';$('#recCat').style.display=home?'none':'';
- document.querySelectorAll('.statc').forEach(e=>e.style.display=(!home&&e.dataset.cat===upCat)?'':'none');
+ const home=!upCat&&!allView,cat=!!upCat&&!allView;$('#recHome').style.display=home?'':'none';$('#recCat').style.display=cat?'':'none';$('#recAll').style.display=allView?'':'none';
+ document.querySelectorAll('.statc').forEach(e=>e.style.display=(cat&&e.dataset.cat===upCat)?'':'none');
  if(home){
+  $('#allCnt').textContent=R.length;
   $('#recCats').innerHTML=CATS.map(([k,i,n])=>`<button class="btn-3d cat ${k==='rx'?'btn-teal span2':'btn-white'}" onclick="openCat('${k}')"><span class="ci">${i}</span><span class="ct"><b>${esc(n)}</b><small>${cnt(k)} file${cnt(k)==1?'':'s'}</small></span></button>`).join('');
   const L=[...R].sort(byDate).slice(0,6);
   $('#recRecent').innerHTML=L.length?recTable(L,true):`<p class="mu">${cfg.url&&cfg.pin?'No files yet. Scan or upload the first report above.':'Connect online storage in Settings first.'}</p>`;
- }else{
+ }else if(cat){
   const c=catOf(upCat),L=R.filter(r=>sc(r)===upCat).sort(byDate);
   $('#catHead').innerHTML=`${c[1]} ${esc(c[2])} <span class="badge">${L.length} file${L.length==1?'':'s'}</span>`;
   $('#catHint').textContent='Everything you scan or upload here is saved in the “'+c[2]+'” folder.';
   const an=$('#catAn');an.style.display=c[3]?'':'none';an.onclick=()=>gotoAnalysis(c[3]);
   $('#catList').innerHTML=L.length?recTable(L,false):'<p class="mu">No files in this folder yet. Scan or upload one above.</p>';
- }}
+ }else renderAll()}
 function renderUploads(){renderRecords()}
+
+/* ---- all files in one table (search, filter, delete one or many) ---- */
+function openAll(){allView=true;upCat=null;sel=new Set();$('#allQ').value='';$('#allF').value='';renderRecords();window.scrollTo({top:0,behavior:'smooth'})}
+let shown=[];
+function renderAll(){
+ const cur=$('#allF').value,q=($('#allQ').value||'').trim().toLowerCase();
+ $('#allF').innerHTML='<option value="">All folders ('+R.length+')</option>'+SEC.map(s=>`<option value="${s[0]}" ${cur===s[0]?'selected':''}>${esc(s[1])} (${cnt(s[0])})</option>`).join('');
+ const f=$('#allF').value,L=R.filter(r=>(!f||sc(r)===f)&&(!q||(r.title+' '+(r.name||'')+' '+txt(r)).toLowerCase().includes(q))).sort(byDate);
+ shown=L.map(r=>r.id);sel=new Set([...sel].filter(id=>R.some(r=>r.id===id)));
+ $('#allBadge').textContent=L.length+' of '+R.length;
+ $('#allList').innerHTML=L.length?`<table><thead><tr><th></th><th>Date</th><th>File</th></tr></thead><tbody>${L.map(r=>`<tr><td><input type="checkbox" style="width:22px;height:22px" ${sel.has(r.id)?'checked':''} onchange="selTog('${esc(r.id)}',this.checked)"></td><td style="white-space:nowrap">${fd(r.date)}</td><td><strong>${esc(r.title)}</strong><div class="mu">${esc(sn(sc(r)))} · ${esc(r.name||'')}</div><div style="margin-top:6px"><a class="doc-link" onclick="openRec('${esc(r.id)}')">Open</a> &nbsp;·&nbsp; <a class="doc-link" style="color:#b91c1c" onclick="delOne('${esc(r.id)}')">Delete</a></div></td></tr>`).join('')}</tbody></table>`:'<p class="mu">No files match.</p>';
+ selUi()}
+function selUi(){const b=$('#allDel');b.textContent='🗑 Delete selected ('+sel.size+')';b.disabled=!sel.size;const all=shown.length&&shown.every(id=>sel.has(id));$('#allTog').textContent=all?'☐ Clear selection':'☑ Select all shown'}
+function selTog(id,on){on?sel.add(id):sel.delete(id);selUi()}
+function toggleAll(){const all=shown.length&&shown.every(id=>sel.has(id));shown.forEach(id=>all?sel.delete(id):sel.add(id));renderAll()}
+async function delRecords(ids){let ok=0,fail='';for(const id of ids){const r=R.find(x=>x.id===id);if(!r)continue;try{await api({a:'del',id});tx('readwrite',s=>s.delete(r.fid));R=R.filter(x=>x.id!==id);sel.delete(id);ok++}catch(e){fail=e.message}}
+ snap();foot();renderRecords();toast(ok+' deleted'+(fail?' · error: '+fail:''))}
+function delOne(id){const r=R.find(x=>x.id===id);if(r&&confirm('Delete “'+r.title+'” and its file? This cannot be undone.'))delRecords([id])}
+function delSelected(){if(sel.size&&confirm('Delete '+sel.size+' selected file'+(sel.size==1?'':'s')+' and their stored copies? This cannot be undone.'))delRecords([...sel])}
+
 async function addFiles(fl){
  fl=[...fl];if(!fl.length)return;
  if(!cfg.url||!cfg.pin){toast('Connect online storage in Settings first');navigateTo('settings');return}
@@ -1415,7 +1470,7 @@ function pasteSetup(v){if(!/setup=/.test(v)&&!/^[A-Za-z0-9_-]{60,}$/.test(v.trim
 const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^[-*•]\s+/gm,'• ').replace(/\n/g,'<br>');
 async function aiExplain(){if(!hasKey()){toast('Add your free Gemini key in Settings first');navigateTo('settings');return}
  const p=document.querySelector('.analysis-panel.active'),id=p.id.replace('panel-',''),out=$('#aiOut'),pick=s=>R.filter(r=>sc(r)===s).sort((a,b)=>(a.date||'').localeCompare(b.date||'')),line=r=>{const x=X(r);return fd(r.date)+' '+r.title+': '+[x.s,x.f,(x.m||[]).map(i=>i.n+' '+i.d).join(', ')].filter(Boolean).join(' – ')};
- const extra=(id==='mri'||id==='ct'||id==='eye')?pick(id).map(line).join('\n'):id==='meds'?pick('rx').map(line).join('\n'):'';
+ const extra=(id==='mri'||id==='ct'||id==='eye'||id==='eeg')?pick(id).map(line).join('\n'):id==='meds'?pick('rx').map(line).join('\n'):'';
  out.style.display='block';out.textContent='Gemini is reading…';
  try{const o=await gem([{text:'You are helping parents understand their child\'s medical records. Below is a table from the family\'s own record app'+(extra?', plus lines read from newly uploaded reports':'')+'. In plain English give: 1) what changed over time, 2) what looks stable and what needs attention, 3) three questions to ask her doctors. Do not diagnose, do not give doses, never tell the family to start, stop or change any treatment. Say clearly this is a reading aid, not medical advice. Under 300 words, short bullets.\n\nTABLE:\n'+p.innerText+(extra?'\n\nNEW UPLOADED REPORTS:\n'+extra:'')}],{temperature:0.3,maxOutputTokens:2048});out.innerHTML=md(o.text)}catch(e){out.textContent='Could not explain: '+e.message}}
 
