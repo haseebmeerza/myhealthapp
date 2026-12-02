@@ -453,6 +453,32 @@
   .cats .cat.btn-teal .ct b { font-size: 1.1rem; }
   .cats .span2 { grid-column: 1 / -1; }
   #recHome > .card, #recCat > .card, .statc .card { margin-bottom: 16px; }
+
+  /* ===== v3.3 flat professional buttons: solid colours, thin border, small soft shadow, no 3D ===== */
+  .btn-3d { background-image: none; border: 1px solid transparent; border-radius: 8px; min-height: 42px; padding: 10px 14px;
+    font-weight: 600; font-size: 0.88rem; line-height: 1.2; letter-spacing: 0; box-shadow: 0 1px 3px rgba(15,23,42,0.14);
+    transition: background-color .15s ease, box-shadow .15s ease; }
+  .btn-3d:active { transform: none; box-shadow: 0 0 1px rgba(15,23,42,0.2) !important; filter: brightness(0.94); }
+  .btn-3d:hover { filter: brightness(0.97); }
+  .btn-teal { background: #15803d; color: #fff; box-shadow: 0 1px 3px rgba(21,128,61,0.35); }
+  .btn-red { background: #dc2626; color: #fff; box-shadow: 0 1px 3px rgba(220,38,38,0.35); }
+  .btn-gold { background: #b45309; color: #fff; box-shadow: 0 1px 3px rgba(180,83,9,0.35); }
+  .btn-white { background: #fff; color: #14532d; border-color: #cbd5e1; box-shadow: 0 1px 3px rgba(15,23,42,0.10); }
+  .btn-white.active-tab, .btn-teal.active-tab, .nav-tabs .btn-white.active-tab { background: #14532d; color: #fff; border-color: #14532d; box-shadow: 0 1px 3px rgba(20,83,45,0.4); }
+  .bottom-nav button.on { background: #15803d; color: #fff; box-shadow: 0 1px 3px rgba(21,128,61,0.4); }
+  .bottom-nav { box-shadow: 0 -1px 6px rgba(15,23,42,0.08); }
+  .cats .cat.btn-white { border-color: #cbd5e1; }
+  .nav-bar, .nav-tabs, .nav-history { gap: 8px; }
+  .card { border-radius: 12px; }
+  /* SOS card: contact and ambulance buttons sit in a tidy row, same size */
+  .sos-table td .btn-3d { display: inline-flex; margin: 3px 6px 3px 0; padding: 8px 12px; min-height: 38px; font-size: 0.84rem; }
+  /* header: name line never wraps awkwardly; SOS button compact */
+  header .brand { min-width: 0; flex: 1 1 auto; }
+  header .brand p { color: #bbf7d0; line-height: 1.35; }
+  header > .btn-3d { flex: none; margin-left: 10px; padding: 8px 12px; min-height: 38px; font-size: 0.8rem; white-space: nowrap; }
+  .doc-link { white-space: nowrap; }
+  /* SOS card: contact and ambulance buttons share one tidy full-width column */
+  .sos-table td a.btn-3d { display: flex !important; width: 100%; max-width: 260px; justify-content: flex-start; margin: 4px 0 !important; padding: 9px 12px !important; min-height: 40px; font-size: 0.86rem !important; }
 </style>
 </head>
 <body>
@@ -461,7 +487,7 @@
 <header>
   <div class="brand">
     <h1>🩺 MyHealth App</h1>
-    <p>Mominah Haseeb Mirza • DOB: 31-Jul-2012 • All 26 Files Synced</p>
+    <p><span style="white-space:nowrap">Mominah Haseeb Mirza</span> • <span style="white-space:nowrap">DOB: 31-Jul-2012</span><br><span style="white-space:nowrap">All 20 Files Synced</span></p>
   </div>
   <button class="btn-3d btn-red" onclick="openSOS()">🚨 SOS CARD</button>
 </header>
@@ -505,7 +531,7 @@
         <span>Select report type for AI comparison</span>
       </button>
       <button class="btn-3d btn-white quick-tile" onclick="navigateTo('records')">
-        <strong>📄 All 26 Reports & Meds</strong>
+        <strong>📄 All 20 Reports & Meds</strong>
         <span>Prescriptions, Labs, MRI & Eye</span>
       </button>
       <button class="btn-3d btn-gold quick-tile" onclick="navigateTo('quran')">
@@ -552,7 +578,7 @@
 
     <!-- CLICKABLE KEY REPORTS ON HOME SCREEN -->
     <div class="card">
-      <h2>Key Reports & Documents (Click to Open) <span class="badge">26 Files Indexed</span></h2>
+      <h2>Key Reports & Documents (Click to Open) <span class="badge">20 Files Indexed</span></h2>
       <div class="table-wrap">
         <table>
           <thead>
@@ -772,7 +798,7 @@
   <section id="analysis" class="page-section">
     <div class="card">
       <h2>Interactive Multi-Report Analysis <span class="badge">Select Category to Analyze</span></h2>
-      <p style="font-size:0.88rem; color:var(--muted); margin-top:0;">Choose which clinical dataset from Mominah's 26 synced files you want to analyze:</p>
+      <p style="font-size:0.88rem; color:var(--muted); margin-top:0;">Choose which clinical dataset from Mominah's 20 synced files you want to analyze:</p>
 
       <div class="analysis-selector">
         <button class="btn-3d btn-teal active-tab" onclick="switchAnalysis('mri', this)">🧲 Brain MRI Analysis</button>
@@ -1098,7 +1124,7 @@
     <div class="card">
       <h2>App Info, Data Status & Backup <span class="badge">v3.2 Complete</span></h2>
       <p><strong>Patient:</strong> Mominah Haseeb Mirza (Female, DOB: 31-Jul-2012)</p>
-      <p><strong>Archive Coverage:</strong> 12-Dec-2020 to 22-Jun-2024 (All 26 uploaded medical PDFs &amp; images parsed and indexed chronologically).</p>
+      <p><strong>Archive Coverage:</strong> 12-Dec-2020 to 22-Jun-2024 (All 20 uploaded medical PDFs &amp; images parsed and indexed chronologically).</p>
       <button class="btn-3d btn-teal" onclick="exportBackup()">⬇️ Download Full Backup (JSON)</button>
     </div>
   </section>
@@ -1108,7 +1134,7 @@
 <!-- ==================== FOOTER ==================== -->
 <footer>
   <div>
-    <strong>Version:</strong> v3.2 (26/26 Synced) &nbsp;|&nbsp;
+    <strong>Version:</strong> v3.2 (20/20 Synced) &nbsp;|&nbsp;
     <strong>App Status:</strong> <span id="liveStatus"><span class="status-dot"></span>LIVE (Online)</span>
   </div>
   <div style="margin-top:6px;">
@@ -1287,7 +1313,7 @@
       patient: "Mominah Haseeb Mirza",
       dob: "31-Jul-2012",
       version: "v3.2",
-      files_synced: 26,
+      files_synced: 20,
       records_online: R.map(r => ({ id: r.id, section: r.sec, title: r.title, date: r.date, file: r.name })),
       hospital_ids_pk: { SKMCH: "001-80003273949", Surgimed: "20121244" },
       contacts: { father: "+923452104860", mother: ["+923338696129", "+923318696222"] }
