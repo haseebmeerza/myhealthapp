@@ -1282,6 +1282,7 @@
     if (sectionId === 'analysis') liveRefresh();
     document.querySelectorAll('.bottom-nav button').forEach(b => b.classList.toggle('on', b.dataset.target === sectionId));
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    syncHist();
   }
 
   function navigateTo(sectionId) {
@@ -1307,16 +1308,16 @@
   }
 
   // SOS Modal
-  function openSOS() { cardFromRecs(); renderSosLive(); fillSosQr(); document.getElementById('sosModal').classList.add('open'); }
-  function closeSOS() { document.getElementById('sosModal').classList.remove('open'); }
+  function openSOS() { cardFromRecs(); renderSosLive(); fillSosQr(); document.getElementById('sosModal').classList.add('open'); syncHist(); }
+  function closeSOS() { document.getElementById('sosModal').classList.remove('open'); syncHist(); }
 
   // Document Viewer Modal
   function openDoc(title, content) {
     document.getElementById('docModalTitle').textContent = title;
     document.getElementById('docModalBody').innerHTML = '<p>' + content + '</p><p style="font-size:0.8rem; color:#64748b;">Patient: Mominah Haseeb Mirza • Archive Record Synced</p>';
-    document.getElementById('docModal').classList.add('open');
+    document.getElementById('docModal').classList.add('open'); syncHist();
   }
-  function closeDoc() { document.getElementById('docModal').classList.remove('open'); }
+  function closeDoc() { document.getElementById('docModal').classList.remove('open'); syncHist(); }
 
   // Report Analysis Category Switcher
   function switchAnalysis(type, btnEl) {
@@ -1435,8 +1436,8 @@ function foot(){const e=$('#liveStatus');if(!e)return;const none=!(cfg.url&&cfg.
 const CATS=[['rx','💊','Prescription','meds'],['lab','🧪','Lab Reports',''],['mri','🧲','MRI','mri'],['ct','🩻','CT Scan','ct'],['eye','👁️','Eye (OCT / Visual Fields)','eye'],['eeg','⚡','EEG','eeg'],['dx','📋','Diagnosis & Hospital Reports',''],['scan','📎','Other Papers','']];
 const catOf=k=>CATS.find(c=>c[0]===k),cnt=k=>R.filter(r=>sc(r)===k).length,byDate=(a,b)=>(b.date||'').localeCompare(a.date||'');
 function recTable(L,showSec){return `<table><thead><tr><th>Date</th><th>Title</th>${showSec?'<th>Folder</th>':''}<th>Country</th><th></th></tr></thead><tbody>${L.map(r=>`<tr><td style="white-space:nowrap">${fd(r.date)}</td><td><strong>${esc(r.title)}</strong><div class="mu">${esc(txt(r).slice(0,90))}</div></td>${showSec?`<td>${esc(sn(sc(r)))}</td>`:''}<td>${esc(cn(r))||'—'}</td><td><a class="doc-link" onclick="openRec('${esc(r.id)}')">Open</a></td></tr>`).join('')}</tbody></table>`}
-function openCat(k){upCat=k;allView=false;renderRecords();window.scrollTo({top:0,behavior:'smooth'})}
-function closeCat(){upCat=null;allView=false;renderRecords();window.scrollTo({top:0,behavior:'smooth'})}
+function openCat(k){upCat=k;allView=false;renderRecords();window.scrollTo({top:0,behavior:'smooth'});syncHist()}
+function closeCat(){upCat=null;allView=false;renderRecords();window.scrollTo({top:0,behavior:'smooth'});syncHist()}
 function gotoAnalysis(id){navigateTo('analysis');const b=document.querySelector(`.analysis-selector button[onclick*="'${id}'"]`);if(b)switchAnalysis(id,b)}
 function renderRecords(){
  $('#upBadge').textContent=R.length+' online';
@@ -1457,7 +1458,7 @@ function renderRecords(){
 function renderUploads(){renderRecords();liveRefresh()}
 
 /* ---- all files in one table (search, filter, delete one or many) ---- */
-function openAll(){allView=true;upCat=null;sel=new Set();$('#allQ').value='';$('#allF').value='';renderRecords();window.scrollTo({top:0,behavior:'smooth'})}
+function openAll(){allView=true;upCat=null;sel=new Set();$('#allQ').value='';$('#allF').value='';renderRecords();window.scrollTo({top:0,behavior:'smooth'});syncHist()}
 let shown=[];
 function renderAll(){
  const cur=$('#allF').value,q=($('#allQ').value||'').trim().toLowerCase();
@@ -1480,11 +1481,11 @@ async function openRec(id){const r=R.find(x=>x.id===id);if(!r)return;curRec=id;c
  $('#recTitle').textContent=r.title;
  const meds=(x.m||[]).map(i=>[i.n,i.f,i.d,i.u].filter(Boolean).join(' · ')),ax=[x.s?'<b>'+esc(x.s)+'</b>':'',x.f?esc(x.f):'',meds.length?'<b>Medicines read by AI (check the original):</b><br>'+meds.map(esc).join('<br>'):''].filter(Boolean).join('<br>');
  $('#recBody').innerHTML=`<div class="pv" id="pv">Loading file…</div>${ax?`<div class="ai-out" style="margin:0 0 10px">${ax}</div>`:''}<label class="f">Title<input type="text" id="m1" value="${esc(r.title)}"></label><div class="two"><label class="f">Date<input type="date" id="m2" value="${esc(r.date)}"></label><label class="f">Section<select id="m3">${SEC.map(q=>`<option value="${q[0]}" ${q[0]===s?'selected':''}>${esc(q[1])}</option>`).join('')}</select></label></div><label class="f">Country<select id="m5"><option value="">— not set —</option>${COUNTRIES.map(c=>`<option ${cn(r)===c?'selected':''}>${c}</option>`).join('')}</select></label><label class="f">Notes<textarea id="m4" rows="3">${esc(txt(r))}</textarea></label><div class="bar"><button class="btn-3d btn-teal" onclick="saveRec()">Save</button><button class="btn-3d btn-white" onclick="rereadRec()">🔎 Read with AI</button><a class="btn-3d btn-white" id="dl" target="_blank" rel="noopener">Open / download</a><button class="btn-3d btn-red" style="margin-left:auto" onclick="delRec()">Delete</button></div>`;
- $('#recModal').classList.add('open');
+ $('#recModal').classList.add('open');syncHist();
  try{const b=await getBlob(r),u=U[r.fid]||(U[r.fid]=URL.createObjectURL(b));if(curRec!==id||!$('#pv'))return;
   if(r.type==='application/pdf')showPdf(b,$('#pv')).catch(e=>{if($('#pv')){$('#pv').classList.remove('pdf');$('#pv').textContent='Could not show this PDF here ('+e.message+'). Tap Open / download.'}});else $('#pv').innerHTML=`<img src="${u}" alt="">`;
   const a=$('#dl');a.href=u;a.download=r.name||'file';a.onclick=e=>{if(isApk()){e.preventDefault();shareRec(r)}}}catch(e){if($('#pv'))$('#pv').textContent='Could not load the file: '+e.message}}
-function closeRec(){curRec=null;$('#recModal').classList.remove('open')}
+function closeRec(){curRec=null;$('#recModal').classList.remove('open');syncHist()}
 async function saveRec(){const r=R.find(x=>x.id===curRec);if(!r)return;const o={...r},x=X(r);x.c=$('#m5').value;Object.assign(r,{title:$('#m1').value.trim()||r.title,date:$('#m2').value,sec:$('#m3').value,note:pack($('#m4').value.trim(),x)});try{await api({a:'upd',id:r.id,sec:r.sec,title:r.title,date:r.date,note:r.note});snap();closeRec();renderUploads();toast('Saved')}catch(e){Object.assign(r,o);toast('Not saved: '+e.message)}}
 async function rereadRec(){const r=R.find(x=>x.id===curRec);if(!r)return;if(!hasKey()){toast('Add your free Gemini key in Settings first');return}toast('Reading with AI…');try{const b=await getBlob(r),g=await ai(b,r.type||'image/jpeg'),x=X(r);applyAI(x,g);const note=pack(txt(r),x);await api({a:'upd',id:r.id,sec:sc(r),title:r.title,date:r.date,note});r.sec=sc(r);r.note=note;snap();toast('Read by AI');openRec(r.id);renderUploads()}catch(e){toast('Could not read: '+e.message)}}
 async function delRec(){const r=R.find(x=>x.id===curRec);if(!r||!confirm('Delete this record and its file?'))return;try{await api({a:'del',id:r.id});tx('readwrite',s=>s.delete(r.fid));R=R.filter(x=>x.id!==r.id);snap();closeRec();renderUploads();foot()}catch(e){toast('Not deleted: '+e.message)}}
@@ -1622,13 +1623,13 @@ async function upOne(it){if(it.rr)return upRe1(it);const f=it.f;
   let type=f.type||(/\.pdf$/i.test(f.name)?'application/pdf':'image/jpeg'),g={},warn='';
   if(cfg.auto!==false&&hasKey()){it.st='ai';it.t0=Date.now();upRender();try{g=await upTO(ai(f,type))}catch(e){warn=' (AI could not read it: '+(e.message||'error')+'; sorted by file name)'}}
   it.st='save';it.t0=Date.now();upRender();
-  const sec=it.cat||(SEC.some(s=>s[0]===g.section)?g.section:(guess(f.name)||'scan')),x={};applyAI(x,g);if(!x.c&&gcn(f.name))x.c=gcn(f.name);
+  const aiSec=SEC.some(s=>s[0]===g.section)?g.section:null,sec=aiSec||it.cat||guess(f.name)||'scan',x={};it.how=aiSec?' – sorted by AI':(it.cat?' – the folder you were in':' – sorted by file name');applyAI(x,g);if(!x.c&&gcn(f.name))x.c=gcn(f.name);
   const r={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),sec,title:String(g.heading||g.title||'').trim().slice(0,90)||f.name.replace(/\.[^.]+$/,''),date:/^\d{4}-\d\d-\d\d$/.test(g.date||'')?g.date:new Date(f.lastModified||Date.now()).toISOString().slice(0,10),note:pack((g.summary||'')+(g.meds&&!x.m?' | Medicines (AI-read, check the original): '+g.meds:''),x),type,name:f.name,thumb:''};
   let data,blob=f;
   if(type==='application/pdf')data=await b64(f);else{try{const full=await img(f,2400,.9);data=full.split(',')[1];r.thumb=await img(f,260,.6);r.type=type='image/jpeg';blob=await (await fetch(full)).blob()}catch(e){data=await b64(f)}}
   const j=await api({a:'add',...r,data});if(!j.fid)throw new Error('The server did not confirm the file');
   r.fid=j.fid;try{await tx('readwrite',s=>s.put({fid:r.fid,blob}))}catch(e){}
-  R.push(r);it.rid=r.id;it.sec=sec;it.st='ok';it.msg='Saved in “'+sn(sec)+'”'+warn;
+  R.push(r);it.rid=r.id;it.sec=sec;it.st='ok';it.msg='Saved in “'+sn(sec)+'”'+it.how+(r.title?' · title: '+r.title:'')+warn;
   snap();sync={s:'ok',t:nowT()};foot();renderUploads()
  }catch(e){it.st='err';it.msg=e.message||'Failed'}
  upRender()}
@@ -1663,6 +1664,23 @@ function cardUpdateBtn(){cardFromRecs();renderSosLive();fillSosQr();toast('Emerg
 
 function liveRefresh(){try{cardFromRecs();renderLive();renderSosLive();const a=$('#anCount');if(a)a.textContent=R.length;if($('#sosModal').classList.contains('open'))fillSosQr()}catch(e){console.error(e)}}
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&!upRun&&cfg.url&&cfg.pin&&Date.now()-(upT1||0)>20000){await load();renderUploads()}});
+
+/* ===== v3: phone back button goes one screen back instead of closing the app ===== */
+var histDepth=0,navIgnore=0,atBase=false,baseT=null,navReady=false;
+function navLayers(){let n=0;['sosModal','docModal','recModal'].forEach(i=>{const e=document.getElementById(i);if(e&&e.classList.contains('open'))n++});if(navHistory[navIndex]==='records'&&(upCat||allView))n++;return n+Math.max(0,navIndex)}
+function syncHist(){if(!navReady)return;
+ if(atBase){history.pushState({g:1},'');atBase=false;clearTimeout(baseT)}
+ const t=navLayers();
+ if(t>histDepth){for(let i=histDepth;i<t;i++)history.pushState({d:i+1},'');histDepth=t}
+ else if(t<histDepth){navIgnore++;history.go(-(histDepth-t));histDepth=t}}
+function navBack(){const m=['recModal','docModal','sosModal'].find(i=>document.getElementById(i).classList.contains('open'));
+ if(m){({recModal:closeRec,docModal:closeDoc,sosModal:closeSOS})[m]();return}
+ if(navHistory[navIndex]==='records'&&(upCat||allView)){closeCat();return}
+ if(navIndex>0)goBack()}
+addEventListener('popstate',()=>{if(navIgnore>0){navIgnore--;return}
+ if(histDepth>0){histDepth--;navBack();syncHist();return}
+ atBase=true;toast('Press back again to exit');clearTimeout(baseT);baseT=setTimeout(()=>{if(atBase){history.pushState({g:1},'');atBase=false}},2200)});
+try{history.replaceState({b:1},'');history.pushState({g:1},'');navReady=true;syncHist()}catch(e){}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
   renderSection('home');
