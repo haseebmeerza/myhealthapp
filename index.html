@@ -529,21 +529,26 @@
   #menuStat { padding:8px 12px 6px; font-size:0.78rem; color:#475569; }
   .status-dot { width:10px; height:10px; box-shadow:0 0 0 2px rgba(255,255,255,0.25); vertical-align:middle; }
   footer .fst { cursor:pointer; }
-  .ibox { border:1px solid #cbd5e1; border-radius:10px; background:#fff; margin-bottom:10px; overflow:hidden; }
-  .ibox > summary { list-style:none; display:flex; align-items:center; gap:10px; padding:12px 14px; cursor:pointer; font-weight:700; color:#14532d; min-height:48px; }
-  .ibox > summary::-webkit-details-marker { display:none; }
-  .ibox > summary .ii { font-size:1.4rem; }
-  .ibox > summary .it { flex:1; min-width:0; }
-  .ibox > summary .it small { display:block; font-weight:400; color:#64748b; font-size:0.76rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .ibox > summary::after { content:'▾'; color:#64748b; transition:transform .15s; }
-  .ibox[open] > summary::after { transform:rotate(180deg); }
-  .ibox[open] > summary { background:#f0fdf4; border-bottom:1px solid #e2e8f0; }
-  .ibody { padding:12px 14px; }
   .ikv { display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-bottom:1px dashed #e2e8f0; font-size:0.86rem; }
   .ikv span { color:#64748b; } .ikv b { text-align:right; color:#0f172a; word-break:break-word; }
   .ibody textarea { min-height:84px; margin-top:6px; }
   .ibody .bar { margin-top:8px; }
   .cdot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:middle; }
+
+  /* ===== v3.5 calm UI: square flat buttons, no bounce/slide, smaller type ===== */
+  html { font-size: 14px; -webkit-text-size-adjust: 100%; scroll-behavior: auto; }
+  button, a, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .btn-3d, .btn-teal, .btn-red, .btn-white, .btn-gold, .cats .cat, .bottom-nav button, .bottom-nav button.on,
+  #menuBtn, #menuPanel, #menuPanel button, .nav-tabs .btn-3d, .nav-history .btn-3d { border-radius: 0 !important; }
+  .btn-3d, .btn-teal, .btn-red, .btn-white, .btn-gold { box-shadow: 0 1px 2px rgba(15,23,42,0.18) !important; transition: background-color .1s, filter .1s !important; }
+  .btn-3d:hover { filter: none; }
+  .btn-3d:active { transform: none !important; filter: brightness(0.92); box-shadow: 0 1px 2px rgba(15,23,42,0.18) !important; }
+  .bottom-nav button, .bottom-nav button.on { transform: none !important; animation: none !important; box-shadow: none !important; transition: background-color .1s, color .1s !important; }
+  .page-section.active, .analysis-panel.active { animation: fadein .12s ease-out !important; }
+  .isec { margin: 12px 0 2px; padding-top: 8px; border-top: 1px solid #e2e8f0; font-weight: 700; font-size: 0.78rem; color: #15803d; text-transform: uppercase; letter-spacing: .4px; }
+  .ayat-urdu { white-space: nowrap; font-size: clamp(0.7rem, 3.7vw, 0.98rem); }
+  .ayat-ref { white-space: nowrap; }
+  .bottom-nav { border-radius: 0 !important; margin: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; }
 </style>
 </head>
 <body>
@@ -1341,7 +1346,7 @@
     if (sectionId === 'doctors') renderDoctors();
     if (sectionId === 'analysis') liveRefresh();
     document.querySelectorAll('.bottom-nav button').forEach(b => b.classList.toggle('on', b.dataset.target === sectionId));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
     syncHist();
   }
 
@@ -1515,27 +1520,14 @@ function foot(){const s=connState(),e=$('#liveStatus');if(e)e.innerHTML='<span c
 function openMenu(){foot();const cur=navHistory[navIndex];document.querySelectorAll('#menuPanel button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===cur));$('#menuPanel').classList.add('open');$('#menuBack').classList.add('open');$('#menuBtn').setAttribute('aria-expanded','true')}
 function closeMenu(){const p=$('#menuPanel');if(!p)return;p.classList.remove('open');$('#menuBack').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false')}
 function toggleMenu(ev){if(ev)ev.stopPropagation();$('#menuPanel').classList.contains('open')?closeMenu():openMenu()}
-function menuGo(id){closeMenu();if(id==='info'){navigateTo('settings');setTimeout(()=>{const e=$('#appInfo');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60)}else navigateTo(id)}
+function menuGo(id){closeMenu();if(id==='info'){navigateTo('settings');setTimeout(()=>{const e=$('#appInfo');if(e)e.scrollIntoView({block:'start'})},60)}else navigateTo(id)}
 addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 /* ---- App Info (Settings): category boxes with editable details, saved online with the card ---- */
-const INFO_BOXES=[['patient','👤','Patient'],['medical','🩺','Medical summary'],['care','🏥','Doctors & hospitals'],['data','🗂️','Records & data'],['conn','📡','Connections'],['app','📱','App'],['dev','🛠️','Developer']];
-const infoStore=()=>{if(!card._info||typeof card._info!=='object')card._info={};const I=card._info;if(!I.t||typeof I.t!=='object')I.t={};if(!Array.isArray(I.c))I.c=[];return I};
+const infoStore=()=>{if(!card._info||typeof card._info!=='object')card._info={};const I=card._info;if(!I.t||typeof I.t!=='object')I.t={};return I};
 function infoRange(){const d=R.map(r=>(r.date||'').slice(0,10)).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x)).sort();return d.length?fd(d[0])+' to '+fd(d[d.length-1]):'No dated records yet'}
-function infoFacts(id){const kv=(k,v)=>`<div class="ikv"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
- if(id==='patient')return kv('Name','Mominah Haseeb Mirza')+kv('Gender','Female')+kv('Date of birth','31-Jul-2012');
- if(id==='medical')return kv('Diagnosis',cfg.dx||'Craniopharyngioma');
- if(id==='care')return kv('Doctors saved',String(typeof D!=='undefined'&&D&&D.length?D.length:'See Doctors tab'));
- if(id==='data')return kv('Total reports',String(R.length))+kv('Stored in Drive',String(R.filter(r=>r.fid).length))+kv('Coverage',infoRange());
- if(id==='conn')return '<div id="infoConn"></div>';
- if(id==='app')return kv('App','MyHealth App')+kv('Version','v3.4')+kv('Storage','Google Sheet & Drive')+kv('AI','Google Gemini');
- if(id==='dev')return kv('Designed by','Haseeb Mirza')+`<div class="ikv"><span>WhatsApp / phone</span><b><a href="tel:+971507256801" style="color:#15803d;text-decoration:none">+971507256801</a></b></div>`;
- return''}
-function infoBox(id,ic,title){const I=infoStore(),t=I.t[id]||'',custom=/^x/.test(id),sum=id==='conn'?'<span id="infoConnSum"></span>':esc(t.split('\n')[0].slice(0,70)||'Tap to open');
- return `<details class="ibox" id="ib_${esc(id)}"><summary><span class="ii">${ic}</span><span class="it">${esc(title)}<small>${sum}</small></span></summary><div class="ibody">${infoFacts(id)}${id==='conn'?'':`<label class="f">Details<textarea id="it_${esc(id)}" placeholder="Write details here…">${esc(t)}</textarea></label><div class="bar"><button class="btn-3d btn-teal" onclick="infoSave('${esc(id)}')">Save details</button>${custom?`<button class="btn-3d btn-white" onclick="infoDel('${esc(id)}')">Delete box</button>`:''}</div>`}${id==='data'?'<div class="bar"><button class="btn-3d btn-white" onclick="exportBackup()">⬇️ Download full backup (JSON)</button></div>':''}</div></details>`}
-function infoHtml(){const I=infoStore();return `<div id="appInfo"><h2 style="margin:6px 2px 10px;color:#14532d;font-size:1.05rem">ℹ️ App Info</h2>${INFO_BOXES.map(b=>infoBox(b[0],b[1],b[2])).join('')}${I.c.map(c=>infoBox(c.id,'📝',c.t)).join('')}<div class="card"><label class="f">Add your own box<input type="text" id="ibNew" placeholder="e.g. Insurance, Allergies, School…" maxlength="40"></label><button class="btn-3d btn-white" onclick="infoAdd()">➕ Add box</button></div></div>`}
-function infoSave(id){const I=infoStore(),e=$('#it_'+id);if(!e)return;I.t[id]=e.value.trim().slice(0,4000);pc();const s=$('#ib_'+id+' .it small');if(s)s.textContent=I.t[id].split('\n')[0].slice(0,70)||'Tap to open';toast('Details saved')}
-function infoAdd(){const e=$('#ibNew'),v=(e.value||'').trim();if(!v){toast('Type a name for the box first');return}const I=infoStore();I.c.push({id:'x'+Date.now().toString(36),t:v.slice(0,40)});pc();renderSettings();toast('Box added')}
-function infoDel(id){const I=infoStore();I.c=I.c.filter(c=>c.id!==id);delete I.t[id];pc();renderSettings();toast('Box deleted')}
+function infoHtml(){const I=infoStore(),t=I.t.all??Object.values(I.t).filter(Boolean).join('\n'),kv=(k,v)=>`<div class="ikv"><span>${esc(k)}</span><b>${esc(v)}</b></div>`,h=x=>`<div class="isec">${x}</div>`;
+ return `<div class="card" id="appInfo"><h2>ℹ️ App Info</h2>${h('Patient')}${kv('Born · gender','31-Jul-2012 · Female')}${kv('Diagnosis',cfg.dx||'Craniopharyngioma')}${h('Records')}${kv('Reports · in Drive',R.length+' · '+R.filter(r=>r.fid).length)}${kv('Coverage',infoRange())}${h('Connection')}<div id="infoConn"></div>${h('App')}${kv('Version','v3.5')}<label class="f">Details<textarea id="it_all" placeholder="Write any details here…">${esc(t)}</textarea></label><div class="bar"><button class="btn-3d btn-teal" onclick="infoSave()">Save details</button><button class="btn-3d btn-white" onclick="exportBackup()">⬇️ Backup (JSON)</button></div></div>`}
+function infoSave(){const I=infoStore(),e=$('#it_all');if(!e)return;I.t={all:e.value.trim().slice(0,6000)};pc();toast('Details saved')}
 
 /* ---- uploads ---- */
 const CATS=[['rx','💊','Prescription','meds'],['lab','🧪','Lab Reports',''],['mri','🧲','MRI','mri'],['ct','🩻','CT Scan','ct'],['eye','👁️','Eye (OCT / Visual Fields)','eye'],['eeg','⚡','EEG','eeg'],['dx','📋','Diagnosis & Hospital Reports',''],['scan','📎','Other Papers','']];
