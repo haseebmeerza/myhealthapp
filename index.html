@@ -1153,7 +1153,7 @@
 <!-- ==================== FOOTER ==================== -->
 <footer>
   <div>
-    <strong>Version:</strong> v3.2 (20/20 Synced) &nbsp;|&nbsp;
+    <strong>Version:</strong> v3.2 (<span id="footVer">20/20</span> Synced) &nbsp;|&nbsp;
     <strong>App Status:</strong> <span id="liveStatus"><span class="status-dot"></span>LIVE (Online)</span>
   </div>
   <div style="margin-top:6px;">
@@ -1340,7 +1340,7 @@
       patient: "Mominah Haseeb Mirza",
       dob: "31-Jul-2012",
       version: "v3.2",
-      files_synced: 20,
+      files_synced: R.length,
       records_online: R.map(r => ({ id: r.id, section: r.sec, title: r.title, date: r.date, file: r.name })),
       hospital_ids_pk: { SKMCH: "001-80003273949", Surgimed: "20121244" },
       contacts: { father: "+923452104860", mother: ["+923338696129", "+923318696222"] }
@@ -1435,12 +1435,12 @@ const o=await gem([part,{text:PROMPT}],{responseMimeType:'application/json',temp
 const snap=()=>{try{let j=JSON.stringify({R,card});if(j.length>1500000)j=JSON.stringify({R:R.map(r=>({...r,thumb:''})),card});localStorage.setItem('snap',j)}catch(e){try{localStorage.removeItem('snap')}catch(x){}}};
 async function load(){try{const j=await api({a:'list'});R=j.recs||[];card=j.card||{};if(!hasKey()&&KEYRE.test(card._k||'')){cfg.key=card._k;sv()}if(hasKey()&&card._k!==cfg.key){card._k=cfg.key;pc()}sync={s:'ok',t:nowT()};snap()}catch(e){sync.s='off';let s={};try{s=JSON.parse(localStorage.getItem('snap')||'{}')}catch(x){}R=s.R||[];card=s.card||{};if(cfg.url)toast('Could not reach online storage – showing the last saved copy')}foot()}
 async function pc(){snap();try{await api({a:'card',card})}catch(e){toast('Saved on this phone only: '+e.message)}}
-function foot(){const e=$('#liveStatus');if(!e)return;const none=!(cfg.url&&cfg.pin),n=none?'none':(navigator.onLine?sync.s:'off');const T={ok:['#22c55e','LIVE · Google Sheet & Drive · '+R.length+' records · synced '+sync.t],off:['#ef4444','OFFLINE · showing the last saved copy'],wait:['#f59e0b','Connecting…'],none:['#f59e0b','Not connected · add server link & PIN in Settings']}[n];e.innerHTML='<span class="status-dot" style="background:'+T[0]+'"></span>'+esc(T[1])}
+function foot(){const e=$('#liveStatus');if(!e)return;const none=!(cfg.url&&cfg.pin),n=none?'none':(navigator.onLine?sync.s:'off');const T={ok:['#22c55e','LIVE · Google Sheet & Drive · '+R.length+' records · synced '+sync.t],off:['#ef4444','OFFLINE · showing the last saved copy'],wait:['#f59e0b','Connecting…'],none:['#f59e0b','Not connected · add server link & PIN in Settings']}[n];e.innerHTML='<span class="status-dot" style="background:'+T[0]+'"></span>'+esc(T[1]);const fv=$('#footVer');if(fv){const tot=R.length,ok=R.filter(r=>r.fid).length;fv.textContent=ok+'/'+tot}}
 
 /* ---- uploads ---- */
 const CATS=[['rx','💊','Prescription','meds'],['lab','🧪','Lab Reports',''],['mri','🧲','MRI','mri'],['ct','🩻','CT Scan','ct'],['eye','👁️','Eye (OCT / Visual Fields)','eye'],['eeg','⚡','EEG','eeg'],['dx','📋','Diagnosis & Hospital Reports',''],['scan','📎','Other Papers','']];
 const catOf=k=>CATS.find(c=>c[0]===k),cnt=k=>R.filter(r=>sc(r)===k).length,byDate=(a,b)=>(b.date||'').localeCompare(a.date||'');
-function recTable(L,showSec){return `<table><thead><tr><th>Date</th><th>Title</th>${showSec?'<th>Folder</th>':''}<th>Country</th><th></th></tr></thead><tbody>${L.map(r=>`<tr><td style="white-space:nowrap">${fd(r.date)}</td><td><strong>${esc(r.title)}</strong><div class="mu">${esc(txt(r).slice(0,90))}</div></td>${showSec?`<td>${esc(sn(sc(r)))}</td>`:''}<td>${esc(cn(r))||'—'}</td><td><a class="doc-link" onclick="openRec('${esc(r.id)}')">Open</a></td></tr>`).join('')}</tbody></table>`}
+function recTable(L,showSec){return `<table><thead><tr><th>Date</th><th>Title</th>${showSec?'<th>Folder</th>':''}<th>Country</th><th></th></tr></thead><tbody>${L.map(r=>`<tr><td style="white-space:nowrap">${fd(r.date)}</td><td><strong>${esc(r.title)}</strong><div class="mu">${esc([(X(r).h&&X(r).h!==r.title)?X(r).h:'',X(r).hp||''].filter(Boolean).join(' · '))}</div><div class="mu">${esc(txt(r).slice(0,90))}</div></td>${showSec?`<td>${esc(sn(sc(r)))}</td>`:''}<td>${esc(cn(r))||'—'}</td><td><a class="doc-link" onclick="openRec('${esc(r.id)}')">Open</a></td></tr>`).join('')}</tbody></table>`}
 function openCat(k){upCat=k;allView=false;renderRecords();window.scrollTo({top:0,behavior:'smooth'});syncHist()}
 function closeCat(){upCat=null;allView=false;renderRecords();window.scrollTo({top:0,behavior:'smooth'});syncHist()}
 function gotoAnalysis(id){navigateTo('analysis');const b=document.querySelector(`.analysis-selector button[onclick*="'${id}'"]`);if(b)switchAnalysis(id,b)}
@@ -1651,9 +1651,12 @@ function renderLive(){
  const LB={mri:['Scan Date','Study'],ct:['Scan Date','CT Study'],eye:['Date','Modality / report'],eeg:['Date','Modality / report']};
  LIVE.forEach(([k,n])=>{const e=$('#live-'+k);if(!e)return;const L=R.filter(r=>sc(r)===k).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   e.innerHTML=liveH('From your uploaded '+n+' reports (date-wise)',L.length)+(L.length?'<div class="table-wrap"><table><thead><tr><th>'+LB[k][0]+'</th><th>'+LB[k][1]+'</th><th>Key measurements &amp; findings</th><th>Clinical interpretation</th><th>Country</th><th></th></tr></thead><tbody>'+L.map(r=>{const x=X(r),fnd=[x.k?'<b>'+esc(x.k)+'</b>':'',x.f?esc(x.f):''].filter(Boolean).join('<br>')||(x.i?'':(txt(r)?esc(txt(r).slice(0,300)):'<span class="mu">Not read yet – tap “Capture headings from all reports”.</span>'));return '<tr><td style="white-space:nowrap">'+fd(r.date)+'</td><td><b>'+esc(x.h||x.s||r.title)+'</b>'+(x.hp?'<div class="mu">'+esc(x.hp)+'</div>':'')+(x.h&&x.s&&x.s!==x.h?'<div class="mu">'+esc(x.s)+'</div>':'')+'</td><td>'+(fnd||'—')+'</td><td>'+(x.i?esc(x.i):'—')+'</td><td>'+esc(cn(r)||'—')+'</td><td><a class="doc-link" onclick="openRec(\''+esc(r.id)+'\')">Open</a></td></tr>'}).join('')+'</tbody></table></div>':'<p class="mu">No '+n+' report uploaded yet. Upload it in Medical Records → '+n+'; it appears here automatically.</p>');});
- const m=$('#live-meds');if(!m)return;const RX=R.filter(r=>sc(r)===('rx')).sort(byDate),top=RX[0],act=new Set(((top&&X(top).m)||[]).map(i=>i.n.toLowerCase())),seen=new Map();let unread=0;
- RX.forEach(r=>{const ms=X(r).m||[];if(!ms.length)unread++;ms.forEach(i=>{const k=i.n.toLowerCase();if(!seen.has(k))seen.set(k,{...i,date:r.date,id:r.id,hd:X(r).h||r.title})})});
- m.innerHTML=liveH('All medicines from your uploaded prescriptions',seen.size)+(seen.size?'<div class="table-wrap"><table><thead><tr><th>Medicine</th><th>Formula</th><th>Dosage</th><th>Status</th><th>Used for</th><th>Last prescribed (report)</th></tr></thead><tbody>'+[...seen.values()].map(i=>'<tr><td><b>'+esc(i.n)+'</b></td><td>'+esc(i.f||'—')+'</td><td>'+esc(i.d||'—')+'</td><td>'+(act.has(i.n.toLowerCase())?'<b style="color:#15803d">Active</b>':'Inactive')+'</td><td>'+esc(i.u||'—')+'</td><td style="white-space:nowrap"><a class="doc-link" onclick="openRec(\''+esc(i.id)+'\')">'+fd(i.date)+'</a><div class="mu">'+esc(i.hd||'')+'</div></td></tr>').join('')+'</tbody></table></div><p class="mu">Active = listed in the newest uploaded prescription. Read by AI – always check the original paper.'+(unread?' '+unread+' prescription(s) not read for medicines yet.':'')+'</p>':'<p class="mu">'+(RX.length?RX.length+' prescription(s) uploaded but no medicines read yet – open one and tap “Read with AI”.':'No prescription uploaded yet. Upload it in Medical Records → Prescription.')+'</p>')}
+ const m=$('#live-meds');if(!m)return;const RX=R.filter(r=>sc(r)==='rx').sort(byDate),top=RX[0],act=new Set(((top&&X(top).m)||[]).map(i=>i.n.toLowerCase())),seen=new Map();
+ RX.forEach(r=>{(X(r).m||[]).forEach(i=>{const k=i.n.toLowerCase();if(!seen.has(k))seen.set(k,{...i,date:r.date,id:r.id,hd:X(r).h||r.title})})});
+ const lnk=(id,t)=>'<a class="doc-link" onclick="openRec(\''+esc(id)+'\')">'+t+'</a>';
+ const RXs=[...RX].reverse();
+ m.innerHTML=liveH('Uploaded prescriptions (date-wise)',RX.length)+'<div class="table-wrap"><table><thead><tr><th>Date</th><th>Prescription</th><th>Medicines in it</th><th>Country</th><th></th></tr></thead><tbody>'+(RXs.length?RXs.map(r=>{const x=X(r),ms=(x.m||[]).map(i=>esc([i.n,i.d].filter(Boolean).join(' – '))).join('<br>');return '<tr><td style="white-space:nowrap">'+fd(r.date)+'</td><td><b>'+esc(x.h||r.title)+'</b>'+(x.hp?'<div class="mu">'+esc(x.hp)+'</div>':'')+'</td><td>'+(ms||'<span class="mu">Not read yet – tap “Capture headings from all reports”.</span>')+'</td><td>'+esc(cn(r)||'—')+'</td><td>'+lnk(r.id,'Open')+'</td></tr>'}).join(''):'<tr><td colspan="5" class="mu">No prescription uploaded yet. Upload it in Medical Records → Prescription.</td></tr>')+'</tbody></table></div>'
+ +'<h3 style="color:#15803d">💊 All medicines from your prescriptions <span class="badge">'+seen.size+'</span></h3><div class="table-wrap"><table><thead><tr><th>Medicine</th><th>Formula</th><th>Dosage</th><th>Status</th><th>Used for</th><th>Last prescribed (report)</th></tr></thead><tbody>'+(seen.size?[...seen.values()].map(i=>'<tr><td><b>'+esc(i.n)+'</b></td><td>'+esc(i.f||'—')+'</td><td>'+esc(i.d||'—')+'</td><td>'+(act.has(i.n.toLowerCase())?'<b style="color:#15803d">Active</b>':'Inactive')+'</td><td>'+esc(i.u||'—')+'</td><td style="white-space:nowrap">'+lnk(i.id,fd(i.date))+'<div class="mu">'+esc(i.hd||'')+'</div></td></tr>').join(''):'<tr><td colspan="6" class="mu">No medicines read yet.</td></tr>')+'</tbody></table></div><p class="mu">Active = listed in the newest uploaded prescription. Read by AI – always check the original paper.</p>'}
 
 /* Emergency Card follows the newest reports (manual edits win) */
 const CF=[['blood','Blood group','b'],['weight','Weight (kg)','w'],['allergies','Allergies','a'],['hid','Hospital ID','m'],['dx','Diagnosis','d']];let cardSrc={};
@@ -1667,13 +1670,14 @@ function renderSosLive(){const e=$('#sosLive');if(!e)return;const rx=R.filter(r=
 function editCardField(f){const c=CF.find(q=>q[0]===f),v=prompt(c[1]+' (leave empty to follow the reports again)',card[f]||'');if(v===null)return;card.man=card.man||{};const t=v.trim();if(t)card.man[f]=t;else{delete card.man[f];card[f]=''}cardFromRecs();snap();pc();renderSosLive();fillSosQr()}
 function cardUpdateBtn(){cardFromRecs();renderSosLive();fillSosQr();toast('Emergency card checked against '+R.length+' reports')}
 
-function liveRefresh(){try{cardFromRecs();renderLive();renderSosLive();const a=$('#anCount');if(a)a.textContent=R.length;if($('#sosModal').classList.contains('open'))fillSosQr()}catch(e){console.error(e)}}
+function liveRefresh(){try{foot();cardFromRecs();renderLive();renderSosLive();const a=$('#anCount');if(a)a.textContent=R.length;if($('#sosModal').classList.contains('open'))fillSosQr()}catch(e){console.error(e)}}
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&!upRun&&cfg.url&&cfg.pin&&Date.now()-(upT1||0)>20000){await load();renderUploads()}});
 
 /* ===== v3: phone back button goes one screen back instead of closing the app ===== */
-var histDepth=0,navIgnore=0,atBase=false,baseT=null,navReady=false;
+var histDepth=0,navIgnore=0,atBase=false,baseT=null,navReady=false,guarded=false,capBack=false,lastBack=0;
 function navLayers(){let n=0;['sosModal','docModal','recModal'].forEach(i=>{const e=document.getElementById(i);if(e&&e.classList.contains('open'))n++});if(navHistory[navIndex]==='records'&&(upCat||allView))n++;return n+Math.max(0,navIndex)}
 function syncHist(){if(!navReady)return;
+ if(!guarded){guarded=true;history.pushState({g:1},'')}
  if(atBase){history.pushState({g:1},'');atBase=false;clearTimeout(baseT)}
  const t=navLayers();
  if(t>histDepth){for(let i=histDepth;i<t;i++)history.pushState({d:i+1},'');histDepth=t}
@@ -1685,7 +1689,8 @@ function navBack(){const m=['recModal','docModal','sosModal'].find(i=>document.g
 addEventListener('popstate',()=>{if(navIgnore>0){navIgnore--;return}
  if(histDepth>0){histDepth--;navBack();syncHist();return}
  atBase=true;toast('Press back again to exit');clearTimeout(baseT);baseT=setTimeout(()=>{if(atBase){history.pushState({g:1},'');atBase=false}},2200)});
-try{history.replaceState({b:1},'');history.pushState({g:1},'');navReady=true;syncHist()}catch(e){}
+try{const AP=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(AP&&typeof AP.addListener==='function'){const h=AP.addListener('backButton',()=>{if(navLayers()>0){navBack();return}if(Date.now()-lastBack<2200){try{AP.exitApp()}catch(e){}return}lastBack=Date.now();toast('Press back again to exit')});if(h&&h.catch)h.catch(()=>{});capBack=true}}catch(e){}
+if(!capBack)try{history.replaceState({b:1},'');navReady=true;document.addEventListener('click',()=>{if(!guarded){guarded=true;history.pushState({g:1},'')}},true)}catch(e){}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
   renderSection('home');
