@@ -511,6 +511,39 @@
   .btn-3d:active { transform: scale(.96); }
   .analysis-selector .btn-3d.active-tab { transform: translateY(-2px) scale(1.03); }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+  /* ===== v3.4 header menu, traffic-light footer, App Info boxes ===== */
+  .hdr-r { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+  .brand { min-width:0; }
+  #menuBtn { min-height:40px; min-width:40px; padding:6px 10px; font-size:1.2rem; line-height:1; }
+  #menuBack { display:none; position:fixed; inset:0; z-index:99; }
+  #menuBack.open { display:block; }
+  #menuPanel { display:none; position:absolute; top:100%; right:8px; width:min(290px,calc(100vw - 16px)); background:#fff; color:#14532d;
+    border:1px solid #cbd5e1; border-radius:10px; box-shadow:0 8px 24px rgba(15,23,42,0.25); padding:6px; }
+  #menuPanel.open { display:block; }
+  #menuPanel button { display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:none; border:0; border-radius:8px;
+    padding:11px 12px; font-size:0.92rem; font-weight:600; color:#14532d; cursor:pointer; min-height:44px; }
+  #menuPanel button:hover { background:#f0fdf4; }
+  #menuPanel button.on { background:#14532d; color:#fff; }
+  #menuPanel hr { border:0; border-top:1px solid #e2e8f0; margin:4px 0; }
+  #menuStat { padding:8px 12px 6px; font-size:0.78rem; color:#475569; }
+  .status-dot { width:10px; height:10px; box-shadow:0 0 0 2px rgba(255,255,255,0.25); vertical-align:middle; }
+  footer .fst { cursor:pointer; }
+  .ibox { border:1px solid #cbd5e1; border-radius:10px; background:#fff; margin-bottom:10px; overflow:hidden; }
+  .ibox > summary { list-style:none; display:flex; align-items:center; gap:10px; padding:12px 14px; cursor:pointer; font-weight:700; color:#14532d; min-height:48px; }
+  .ibox > summary::-webkit-details-marker { display:none; }
+  .ibox > summary .ii { font-size:1.4rem; }
+  .ibox > summary .it { flex:1; min-width:0; }
+  .ibox > summary .it small { display:block; font-weight:400; color:#64748b; font-size:0.76rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ibox > summary::after { content:'▾'; color:#64748b; transition:transform .15s; }
+  .ibox[open] > summary::after { transform:rotate(180deg); }
+  .ibox[open] > summary { background:#f0fdf4; border-bottom:1px solid #e2e8f0; }
+  .ibody { padding:12px 14px; }
+  .ikv { display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-bottom:1px dashed #e2e8f0; font-size:0.86rem; }
+  .ikv span { color:#64748b; } .ikv b { text-align:right; color:#0f172a; word-break:break-word; }
+  .ibody textarea { min-height:84px; margin-top:6px; }
+  .ibody .bar { margin-top:8px; }
+  .cdot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:middle; }
 </style>
 </head>
 <body>
@@ -521,8 +554,25 @@
     <h1>🩺 MyHealth App</h1>
     <p><span style="white-space:nowrap">Mominah Haseeb Mirza</span> • <span style="white-space:nowrap">DOB: 31-Jul-2012</span><br><span style="white-space:nowrap">All <span id="hdrCnt">20</span> Files Synced</span></p>
   </div>
-  <button class="btn-3d btn-red" onclick="openSOS()">🚨 SOS CARD</button>
+  <div class="hdr-r">
+    <button class="btn-3d btn-red" onclick="openSOS()">🚨 SOS CARD</button>
+    <button class="btn-3d btn-white" id="menuBtn" aria-label="Menu" aria-haspopup="true" aria-expanded="false" onclick="toggleMenu(event)">☰</button>
+  </div>
+  <div id="menuPanel" role="menu" onclick="event.stopPropagation()">
+    <button data-m="home" onclick="menuGo('home')">🏠 Home</button>
+    <button data-m="records" onclick="menuGo('records')">📄 Reports &amp; Meds</button>
+    <button data-m="analysis" onclick="menuGo('analysis')">🧠 Report Analysis</button>
+    <button data-m="quran" onclick="menuGo('quran')">📖 Quran &amp; Reciters</button>
+    <button data-m="doctors" onclick="menuGo('doctors')">🩺 Doctors</button>
+    <button data-m="settings" onclick="menuGo('settings')">⚙️ Settings</button>
+    <button data-m="info" onclick="menuGo('info')">ℹ️ App Info</button>
+    <hr>
+    <button onclick="closeMenu();openSOS()">🚨 SOS Card</button>
+    <button onclick="closeMenu();exportBackup()">⬇️ Download Backup (JSON)</button>
+    <div id="menuStat"></div>
+  </div>
 </header>
+<div id="menuBack" onclick="closeMenu()"></div>
 
 <div class="container">
 
@@ -533,7 +583,7 @@
       <button class="btn-3d btn-white" data-target="records" onclick="navigateTo('records')">📄 Reports & Meds</button>
       <button class="btn-3d btn-white" data-target="analysis" onclick="navigateTo('analysis')">🧠 Report Analysis</button>
       <button class="btn-3d btn-white" data-target="quran" onclick="navigateTo('quran')">📖 Quran & Reciters</button>
-      <button class="btn-3d btn-white" data-target="doctors" onclick="navigateTo('doctors')">🩺 Doctors & Info</button>
+      <button class="btn-3d btn-white" data-target="doctors" onclick="navigateTo('doctors')">🩺 Doctors</button>
       <button class="btn-3d btn-white" data-target="settings" onclick="navigateTo('settings')">⚙️ Settings</button>
     </div>
     <div class="nav-history">
@@ -1158,23 +1208,13 @@
         </table>
       </div>
     </div>
-
-    <div class="card">
-      <h2>App Info, Data Status & Backup <span class="badge">v3.2 Complete</span></h2>
-      <p><strong>Patient:</strong> Mominah Haseeb Mirza (Female, DOB: 31-Jul-2012)</p>
-      <p><strong>Archive Coverage:</strong> 12-Dec-2020 to 22-Jun-2024 (All 20 uploaded medical PDFs &amp; images parsed and indexed chronologically).</p>
-      <button class="btn-3d btn-teal" onclick="exportBackup()">⬇️ Download Full Backup (JSON)</button>
-    </div>
   </section>
 
 </div>
 
 <!-- ==================== FOOTER ==================== -->
 <footer>
-  <div>
-    <strong>Version:</strong> v3.2 (<span id="footVer">20/20</span> Synced) &nbsp;|&nbsp;
-    <strong>App Status:</strong> <span id="liveStatus"><span class="status-dot"></span>LIVE (Online)</span>
-  </div>
+  <div class="fst" onclick="menuGo('info')" title="Tap for connection details"><strong>App Status:</strong> <span id="liveStatus"><span class="status-dot" style="background:#f59e0b"></span>Checking…</span></div>
   <div style="margin-top:6px;">
     App design by <strong>Haseeb Mirza</strong> • <a href="tel:+971507256801" style="color:#86efac; font-weight:700; text-decoration:none;">+971507256801</a>
   </div>
@@ -1285,6 +1325,7 @@
   let navIndex = 0;
 
   function renderSection(sectionId) {
+    if (typeof closeMenu === 'function') closeMenu();
     document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
     const target = document.getElementById(sectionId);
     if (target) target.classList.add('active');
@@ -1454,7 +1495,47 @@ const o=await gem([part,{text:PROMPT}],{responseMimeType:'application/json',temp
 const snap=()=>{try{let j=JSON.stringify({R,card});if(j.length>1500000)j=JSON.stringify({R:R.map(r=>({...r,thumb:''})),card});localStorage.setItem('snap',j)}catch(e){try{localStorage.removeItem('snap')}catch(x){}}};
 async function load(){try{const j=await api({a:'list'});R=j.recs||[];card=j.card||{};if(!hasKey()&&KEYRE.test(card._k||'')){cfg.key=card._k;sv()}if(hasKey()&&card._k!==cfg.key){card._k=cfg.key;pc()}sync={s:'ok',t:nowT()};snap()}catch(e){sync.s='off';let s={};try{s=JSON.parse(localStorage.getItem('snap')||'{}')}catch(x){}R=s.R||[];card=s.card||{};if(cfg.url)toast('Could not reach online storage – showing the last saved copy')}foot()}
 async function pc(){snap();try{await api({a:'card',card})}catch(e){toast('Saved on this phone only: '+e.message)}}
-function foot(){const e=$('#liveStatus');if(!e)return;const none=!(cfg.url&&cfg.pin),n=none?'none':(navigator.onLine?sync.s:'off');const T={ok:['#22c55e','LIVE · Google Sheet & Drive · '+R.length+' records · synced '+sync.t],off:['#ef4444','OFFLINE · showing the last saved copy'],wait:['#f59e0b','Connecting…'],none:['#f59e0b','Not connected · add server link & PIN in Settings']}[n];e.innerHTML='<span class="status-dot" style="background:'+T[0]+'"></span>'+esc(T[1]);const fv=$('#footVer');if(fv){const tot=R.length,ok=R.filter(r=>r.fid).length;fv.textContent=ok+'/'+tot}const hc=$('#hdrCnt');if(hc)hc.textContent=R.length}
+const DOTC={g:'#22c55e',y:'#f59e0b',r:'#ef4444'};
+function connState(){const net=navigator.onLine!==false,hasS=!!(cfg.url&&cfg.pin),ai=hasKey(),st=!hasS?'none':!net?'off':sync.s;
+ const rows=[['Internet',net?'g':'r',net?'Online':'Offline'],
+  ['Google Sheet & Drive',st==='ok'?'g':st==='wait'?'y':'r',st==='ok'?'Connected · '+R.length+' records · synced '+sync.t:st==='wait'?'Connecting…':st==='none'?'Not set up · add server link & PIN in Settings':'Cannot reach the server · showing last saved copy'],
+  ['Gemini AI',ai?'g':'y',ai?'Key added':'Key missing · AI sorting & research are off']];
+ let lvl,label;
+ if(!net||st==='off'||st==='none'){lvl='r';label='No connection'+(!net?' · offline':st==='none'?' · storage not set up':' · server unreachable')}
+ else if(st==='wait'||!ai){lvl='y';label='Partly connected'+(st==='wait'?' · connecting…':' · Gemini key missing')}
+ else{lvl='g';label='Connected'}
+ return{lvl,label,rows}}
+const connRows=s=>s.rows.map(r=>`<div class="ikv"><span><i class="cdot" style="background:${DOTC[r[1]]}"></i>${esc(r[0])}</span><b>${esc(r[2])}</b></div>`).join('');
+function foot(){const s=connState(),e=$('#liveStatus');if(e)e.innerHTML='<span class="status-dot" style="background:'+DOTC[s.lvl]+'"></span>'+esc(s.label);
+ const hc=$('#hdrCnt');if(hc)hc.textContent=R.length;
+ const ic=$('#infoConn');if(ic)ic.innerHTML=connRows(s);
+ const ms=$('#menuStat');if(ms)ms.innerHTML='<i class="cdot" style="background:'+DOTC[s.lvl]+'"></i>'+esc(s.label);
+ const cs=$('#infoConnSum');if(cs)cs.textContent=s.label}
+/* ---- header menu ---- */
+function openMenu(){foot();const cur=navHistory[navIndex];document.querySelectorAll('#menuPanel button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===cur));$('#menuPanel').classList.add('open');$('#menuBack').classList.add('open');$('#menuBtn').setAttribute('aria-expanded','true')}
+function closeMenu(){const p=$('#menuPanel');if(!p)return;p.classList.remove('open');$('#menuBack').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false')}
+function toggleMenu(ev){if(ev)ev.stopPropagation();$('#menuPanel').classList.contains('open')?closeMenu():openMenu()}
+function menuGo(id){closeMenu();if(id==='info'){navigateTo('settings');setTimeout(()=>{const e=$('#appInfo');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60)}else navigateTo(id)}
+addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+/* ---- App Info (Settings): category boxes with editable details, saved online with the card ---- */
+const INFO_BOXES=[['patient','👤','Patient'],['medical','🩺','Medical summary'],['care','🏥','Doctors & hospitals'],['data','🗂️','Records & data'],['conn','📡','Connections'],['app','📱','App'],['dev','🛠️','Developer']];
+const infoStore=()=>{if(!card._info||typeof card._info!=='object')card._info={};const I=card._info;if(!I.t||typeof I.t!=='object')I.t={};if(!Array.isArray(I.c))I.c=[];return I};
+function infoRange(){const d=R.map(r=>(r.date||'').slice(0,10)).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x)).sort();return d.length?fd(d[0])+' to '+fd(d[d.length-1]):'No dated records yet'}
+function infoFacts(id){const kv=(k,v)=>`<div class="ikv"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
+ if(id==='patient')return kv('Name','Mominah Haseeb Mirza')+kv('Gender','Female')+kv('Date of birth','31-Jul-2012');
+ if(id==='medical')return kv('Diagnosis',cfg.dx||'Craniopharyngioma');
+ if(id==='care')return kv('Doctors saved',String(typeof D!=='undefined'&&D&&D.length?D.length:'See Doctors tab'));
+ if(id==='data')return kv('Total reports',String(R.length))+kv('Stored in Drive',String(R.filter(r=>r.fid).length))+kv('Coverage',infoRange());
+ if(id==='conn')return '<div id="infoConn"></div>';
+ if(id==='app')return kv('App','MyHealth App')+kv('Version','v3.4')+kv('Storage','Google Sheet & Drive')+kv('AI','Google Gemini');
+ if(id==='dev')return kv('Designed by','Haseeb Mirza')+`<div class="ikv"><span>WhatsApp / phone</span><b><a href="tel:+971507256801" style="color:#15803d;text-decoration:none">+971507256801</a></b></div>`;
+ return''}
+function infoBox(id,ic,title){const I=infoStore(),t=I.t[id]||'',custom=/^x/.test(id),sum=id==='conn'?'<span id="infoConnSum"></span>':esc(t.split('\n')[0].slice(0,70)||'Tap to open');
+ return `<details class="ibox" id="ib_${esc(id)}"><summary><span class="ii">${ic}</span><span class="it">${esc(title)}<small>${sum}</small></span></summary><div class="ibody">${infoFacts(id)}${id==='conn'?'':`<label class="f">Details<textarea id="it_${esc(id)}" placeholder="Write details here…">${esc(t)}</textarea></label><div class="bar"><button class="btn-3d btn-teal" onclick="infoSave('${esc(id)}')">Save details</button>${custom?`<button class="btn-3d btn-white" onclick="infoDel('${esc(id)}')">Delete box</button>`:''}</div>`}${id==='data'?'<div class="bar"><button class="btn-3d btn-white" onclick="exportBackup()">⬇️ Download full backup (JSON)</button></div>':''}</div></details>`}
+function infoHtml(){const I=infoStore();return `<div id="appInfo"><h2 style="margin:6px 2px 10px;color:#14532d;font-size:1.05rem">ℹ️ App Info</h2>${INFO_BOXES.map(b=>infoBox(b[0],b[1],b[2])).join('')}${I.c.map(c=>infoBox(c.id,'📝',c.t)).join('')}<div class="card"><label class="f">Add your own box<input type="text" id="ibNew" placeholder="e.g. Insurance, Allergies, School…" maxlength="40"></label><button class="btn-3d btn-white" onclick="infoAdd()">➕ Add box</button></div></div>`}
+function infoSave(id){const I=infoStore(),e=$('#it_'+id);if(!e)return;I.t[id]=e.value.trim().slice(0,4000);pc();const s=$('#ib_'+id+' .it small');if(s)s.textContent=I.t[id].split('\n')[0].slice(0,70)||'Tap to open';toast('Details saved')}
+function infoAdd(){const e=$('#ibNew'),v=(e.value||'').trim();if(!v){toast('Type a name for the box first');return}const I=infoStore();I.c.push({id:'x'+Date.now().toString(36),t:v.slice(0,40)});pc();renderSettings();toast('Box added')}
+function infoDel(id){const I=infoStore();I.c=I.c.filter(c=>c.id!==id);delete I.t[id];pc();renderSettings();toast('Box deleted')}
 
 /* ---- uploads ---- */
 const CATS=[['rx','💊','Prescription','meds'],['lab','🧪','Lab Reports',''],['mri','🧲','MRI','mri'],['ct','🩻','CT Scan','ct'],['eye','👁️','Eye (OCT / Visual Fields)','eye'],['eeg','⚡','EEG','eeg'],['dx','📋','Diagnosis & Hospital Reports',''],['scan','📎','Other Papers','']];
@@ -1517,7 +1598,7 @@ async function delRec(){const r=R.find(x=>x.id===curRec);if(!r||!confirm('Delete
 /* ---- settings ---- */
 function renderSettings(){const has=cfg.url&&cfg.pin;
  $('#setBody').innerHTML=`<div class="card"><h2>Online storage &amp; AI</h2><label class="f">Google Sheet server link (Apps Script web app)<input type="text" id="s5" value="${esc(cfg.url)}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label><label class="f">PIN<input type="text" id="s6" name="mh-pin" value="${esc(cfg.pin)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="-webkit-text-security:disc"></label><label class="f">Google Gemini API key<input type="text" id="s4" name="mh-gkey" value="${esc(cfg.key)}" placeholder="AIza…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="-webkit-text-security:disc"></label><label class="f" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="s7" style="width:auto" ${cfg.auto!==false?'checked':''}> Let Gemini sort every upload into its section</label><div class="bar"><button class="btn-3d btn-teal span2" onclick="saveSet()">Save &amp; connect</button><button class="btn-3d btn-white" onclick="pingSrv()">Test storage</button><button class="btn-3d btn-white" onclick="testKey()">Test Gemini key</button></div><div class="mu" id="setMsg"></div></div>
- <div class="card"><h2>Set up another phone</h2>${has?`<p class="mu">Send this link to the new phone and open it there. The server link, PIN and Gemini key fill in by themselves. Keep it private.</p><div class="bar"><button class="btn-3d btn-teal" onclick="shareSetup()">Share setup link</button><button class="btn-3d btn-white" onclick="copySetup()">Copy link</button></div>`:''}<label class="f">Already have a setup link? Paste it here<input type="text" id="s_code" placeholder="https://…#setup=…" oninput="pasteSetup(this.value)"></label></div>`}
+ <div class="card"><h2>Set up another phone</h2>${has?`<p class="mu">Send this link to the new phone and open it there. The server link, PIN and Gemini key fill in by themselves. Keep it private.</p><div class="bar"><button class="btn-3d btn-teal" onclick="shareSetup()">Share setup link</button><button class="btn-3d btn-white" onclick="copySetup()">Copy link</button></div>`:''}<label class="f">Already have a setup link? Paste it here<input type="text" id="s_code" placeholder="https://…#setup=…" oninput="pasteSetup(this.value)"></label></div>`+infoHtml();foot()}
 async function saveSet(){cfg.url=$('#s5').value.trim()||cfg.url;cfg.pin=$('#s6').value.trim()||cfg.pin;cfg.key=$('#s4').value.trim()||cfg.key;cfg.auto=$('#s7').checked;gl=null;sv();
  if(cfg.url&&!/^https:\/\//.test(cfg.url)){toast('The server link must start with https://');return}
  toast('Connecting…');await load();renderSettings();renderUploads();if(cfg.url)toast(sync.s==='ok'?'Settings saved · connected':'Saved, but the server could not be reached');if(hasKey())gList().then(l=>toast('Gemini key works · using '+l[0]),e=>toast(e.message))}
