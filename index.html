@@ -492,6 +492,25 @@
   #upPanel .upa{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
   .live-an{margin:0 0 16px;padding-bottom:6px;border-bottom:2px solid #bbf7d0}
   .lrow{margin:5px 0;font-size:.88rem;text-align:left}
+  /* v7 floating menu with pop + smooth screens */
+  @media (max-width: 767px) {
+    body { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+    .bottom-nav { left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); max-width: 560px; margin: 0 auto; border: 0; border-radius: 26px; padding: 8px 6px; background: rgba(255,255,255,.97); box-shadow: 0 10px 26px rgba(15,23,42,.24), 0 2px 6px rgba(15,23,42,.12); }
+    .bottom-nav button { position: relative; border-radius: 16px; -webkit-tap-highlight-color: transparent; transition: transform .38s cubic-bezier(.34,1.56,.64,1), background .25s, color .25s, box-shadow .25s; }
+    .bottom-nav button:active { transform: scale(.88); }
+    .bottom-nav button.on { background: #15803d; color: #fff; transform: translateY(-13px); box-shadow: 0 9px 16px rgba(21,128,61,.45); animation: navpop .45s cubic-bezier(.34,1.56,.64,1); }
+    #toast { bottom: calc(108px + env(safe-area-inset-bottom, 0px)) !important; }
+  }
+  @keyframes navpop { 0% { transform: translateY(0) scale(.85); } 60% { transform: translateY(-19px) scale(1.12); } 100% { transform: translateY(-13px) scale(1); } }
+  @keyframes secin { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+  .page-section.active { animation: secin .32s cubic-bezier(.22,.9,.3,1); }
+  .analysis-panel.active { animation: secin .28s cubic-bezier(.22,.9,.3,1); }
+  .modal-backdrop.open { animation: fadein .2s ease-out; }
+  .btn-3d { transition: transform .2s cubic-bezier(.34,1.56,.64,1), background .2s, box-shadow .2s; }
+  .btn-3d:active { transform: scale(.96); }
+  .analysis-selector .btn-3d.active-tab { transform: translateY(-2px) scale(1.03); }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
@@ -500,7 +519,7 @@
 <header>
   <div class="brand">
     <h1>🩺 MyHealth App</h1>
-    <p><span style="white-space:nowrap">Mominah Haseeb Mirza</span> • <span style="white-space:nowrap">DOB: 31-Jul-2012</span><br><span style="white-space:nowrap">All 20 Files Synced</span></p>
+    <p><span style="white-space:nowrap">Mominah Haseeb Mirza</span> • <span style="white-space:nowrap">DOB: 31-Jul-2012</span><br><span style="white-space:nowrap">All <span id="hdrCnt">20</span> Files Synced</span></p>
   </div>
   <button class="btn-3d btn-red" onclick="openSOS()">🚨 SOS CARD</button>
 </header>
@@ -1260,7 +1279,6 @@
 <div id="toast"></div>
 <div id="upPanel" role="status" aria-live="polite"></div>
 
-<script src="config.js" onerror="void 0"></script>
 <script>
   // Navigation History Stack (Prev / Next support)
   let navHistory = ['home'];
@@ -1398,7 +1416,8 @@ const idbWait=()=>Promise.race([CDB,new Promise((_,j)=>setTimeout(()=>j(new Erro
 async function cfgBackup(){try{const d=await idbWait();d.transaction('k','readwrite').objectStore('k').put({id:'cfg',v:{url:cfg.url,pin:cfg.pin,key:cfg.key,name:cfg.name,dob:cfg.dob,dx:cfg.dx,auto:cfg.auto}})}catch(e){}}
 function cfgCookie(){try{if(!(cfg.url||cfg.pin||cfg.key))return;document.cookie='mh_cfg='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify({url:cfg.url,pin:cfg.pin,key:cfg.key,name:cfg.name,dob:cfg.dob,dx:cfg.dx,auto:cfg.auto})))))+';max-age=63072000;path=/;SameSite=Lax'}catch(e){}}
 function cfgFromCookie(){try{const m=document.cookie.match(/(?:^|; )mh_cfg=([^;]+)/);if(!m)return;const v=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));let ch=0;['url','pin','key','dob','dx'].forEach(k=>{if(!cfg[k]&&v[k]){cfg[k]=v[k];ch=1}});if(ch){localStorage.setItem('cfg',JSON.stringify(cfg));setTimeout(()=>toast('Your saved server link, PIN and Gemini key were restored'),800)}}catch(e){}}
-async function cfgRestore(){cfgFromCookie();try{const d=await idbWait(),v=await new Promise(res=>{const q=d.transaction('k').objectStore('k').get('cfg');q.onsuccess=()=>res(q.result&&q.result.v);q.onerror=()=>res(null)});if(v){let ch=0;['url','pin','key','dob','dx'].forEach(k=>{if(!cfg[k]&&v[k]){cfg[k]=v[k];ch=1}});if(ch){localStorage.setItem('cfg',JSON.stringify(cfg));setTimeout(()=>toast('Your saved server link, PIN and Gemini key were restored'),800)}}}catch(e){}cfgFromCookie();{const D={url:'',pin:'jaja',key:'',...(window.MH_DEFAULTS||{})};let ch=0;['url','pin','key'].forEach(k=>{if(!cfg[k]&&D[k]){cfg[k]=D[k];ch=1}});if(ch)try{localStorage.setItem('cfg',JSON.stringify(cfg))}catch(e){}}
+async function cfgRestore(){cfgFromCookie();try{const d=await idbWait(),v=await new Promise(res=>{const q=d.transaction('k').objectStore('k').get('cfg');q.onsuccess=()=>res(q.result&&q.result.v);q.onerror=()=>res(null)});if(v){let ch=0;['url','pin','key','dob','dx'].forEach(k=>{if(!cfg[k]&&v[k]){cfg[k]=v[k];ch=1}});if(ch){localStorage.setItem('cfg',JSON.stringify(cfg));setTimeout(()=>toast('Your saved server link, PIN and Gemini key were restored'),800)}}}catch(e){}cfgFromCookie();if(!cfg.url)await new Promise(res=>{try{const q=document.createElement('script');q.src='config.js';q.onload=q.onerror=()=>res();document.head.appendChild(q);setTimeout(res,1500)}catch(e){res()}});
+ {const D={url:'',pin:'jaja',key:'',...(window.MH_DEFAULTS||{})};let ch=0;['url','pin','key'].forEach(k=>{if(!cfg[k]&&D[k]){cfg[k]=D[k];ch=1}});if(ch)try{localStorage.setItem('cfg',JSON.stringify(cfg))}catch(e){}}
  if(cfg.url||cfg.key||cfg.pin){await cfgBackup();cfgCookie()}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
 function setupCode(){const o={url:cfg.url,pin:cfg.pin,key:cfg.key,name:cfg.name,dob:cfg.dob,dx:cfg.dx,auto:cfg.auto};return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 const setupLink=()=>location.origin+location.pathname+'#setup='+setupCode();
@@ -1435,12 +1454,12 @@ const o=await gem([part,{text:PROMPT}],{responseMimeType:'application/json',temp
 const snap=()=>{try{let j=JSON.stringify({R,card});if(j.length>1500000)j=JSON.stringify({R:R.map(r=>({...r,thumb:''})),card});localStorage.setItem('snap',j)}catch(e){try{localStorage.removeItem('snap')}catch(x){}}};
 async function load(){try{const j=await api({a:'list'});R=j.recs||[];card=j.card||{};if(!hasKey()&&KEYRE.test(card._k||'')){cfg.key=card._k;sv()}if(hasKey()&&card._k!==cfg.key){card._k=cfg.key;pc()}sync={s:'ok',t:nowT()};snap()}catch(e){sync.s='off';let s={};try{s=JSON.parse(localStorage.getItem('snap')||'{}')}catch(x){}R=s.R||[];card=s.card||{};if(cfg.url)toast('Could not reach online storage – showing the last saved copy')}foot()}
 async function pc(){snap();try{await api({a:'card',card})}catch(e){toast('Saved on this phone only: '+e.message)}}
-function foot(){const e=$('#liveStatus');if(!e)return;const none=!(cfg.url&&cfg.pin),n=none?'none':(navigator.onLine?sync.s:'off');const T={ok:['#22c55e','LIVE · Google Sheet & Drive · '+R.length+' records · synced '+sync.t],off:['#ef4444','OFFLINE · showing the last saved copy'],wait:['#f59e0b','Connecting…'],none:['#f59e0b','Not connected · add server link & PIN in Settings']}[n];e.innerHTML='<span class="status-dot" style="background:'+T[0]+'"></span>'+esc(T[1]);const fv=$('#footVer');if(fv){const tot=R.length,ok=R.filter(r=>r.fid).length;fv.textContent=ok+'/'+tot}}
+function foot(){const e=$('#liveStatus');if(!e)return;const none=!(cfg.url&&cfg.pin),n=none?'none':(navigator.onLine?sync.s:'off');const T={ok:['#22c55e','LIVE · Google Sheet & Drive · '+R.length+' records · synced '+sync.t],off:['#ef4444','OFFLINE · showing the last saved copy'],wait:['#f59e0b','Connecting…'],none:['#f59e0b','Not connected · add server link & PIN in Settings']}[n];e.innerHTML='<span class="status-dot" style="background:'+T[0]+'"></span>'+esc(T[1]);const fv=$('#footVer');if(fv){const tot=R.length,ok=R.filter(r=>r.fid).length;fv.textContent=ok+'/'+tot}const hc=$('#hdrCnt');if(hc)hc.textContent=R.length}
 
 /* ---- uploads ---- */
 const CATS=[['rx','💊','Prescription','meds'],['lab','🧪','Lab Reports',''],['mri','🧲','MRI','mri'],['ct','🩻','CT Scan','ct'],['eye','👁️','Eye (OCT / Visual Fields)','eye'],['eeg','⚡','EEG','eeg'],['dx','📋','Diagnosis & Hospital Reports',''],['scan','📎','Other Papers','']];
 const catOf=k=>CATS.find(c=>c[0]===k),cnt=k=>R.filter(r=>sc(r)===k).length,byDate=(a,b)=>(b.date||'').localeCompare(a.date||'');
-function recTable(L,showSec){return `<table><thead><tr><th>Date</th><th>Title</th>${showSec?'<th>Folder</th>':''}<th>Country</th><th></th></tr></thead><tbody>${L.map(r=>`<tr><td style="white-space:nowrap">${fd(r.date)}</td><td><strong>${esc(r.title)}</strong><div class="mu">${esc([(X(r).h&&X(r).h!==r.title)?X(r).h:'',X(r).hp||''].filter(Boolean).join(' · '))}</div><div class="mu">${esc(txt(r).slice(0,90))}</div></td>${showSec?`<td>${esc(sn(sc(r)))}</td>`:''}<td>${esc(cn(r))||'—'}</td><td><a class="doc-link" onclick="openRec('${esc(r.id)}')">Open</a></td></tr>`).join('')}</tbody></table>`}
+function recTable(L,showSec){return `<table><thead><tr><th>Date</th><th>Title</th>${showSec?'<th>Folder</th>':''}<th>Country</th><th></th></tr></thead><tbody>${L.map(r=>`<tr><td style="white-space:nowrap">${fd(r.date)}</td><td><strong>${esc(dispTitle(r))}</strong><div class="mu">${esc([(X(r).h&&X(r).h!==dispTitle(r))?X(r).h:'',X(r).hp||''].filter(Boolean).join(' · '))}</div><div class="mu">${esc(txt(r).slice(0,90))}</div></td>${showSec?`<td>${esc(sn(sc(r)))}</td>`:''}<td>${esc(cn(r))||'—'}</td><td><a class="doc-link" onclick="openRec('${esc(r.id)}')">Open</a></td></tr>`).join('')}</tbody></table>`}
 function openCat(k){upCat=k;allView=false;renderRecords();window.scrollTo({top:0,behavior:'smooth'});syncHist()}
 function closeCat(){upCat=null;allView=false;renderRecords();window.scrollTo({top:0,behavior:'smooth'});syncHist()}
 function gotoAnalysis(id){navigateTo('analysis');const b=document.querySelector(`.analysis-selector button[onclick*="'${id}'"]`);if(b)switchAnalysis(id,b)}
@@ -1471,7 +1490,7 @@ function renderAll(){
  const f=$('#allF').value,L=R.filter(r=>(!f||sc(r)===f)&&(!q||(r.title+' '+(r.name||'')+' '+txt(r)).toLowerCase().includes(q))).sort(byDate);
  shown=L.map(r=>r.id);sel=new Set([...sel].filter(id=>R.some(r=>r.id===id)));
  $('#allBadge').textContent=L.length+' of '+R.length;
- $('#allList').innerHTML=L.length?`<table><thead><tr><th></th><th>Date</th><th>File</th></tr></thead><tbody>${L.map(r=>`<tr><td><input type="checkbox" style="width:22px;height:22px" ${sel.has(r.id)?'checked':''} onchange="selTog('${esc(r.id)}',this.checked)"></td><td style="white-space:nowrap">${fd(r.date)}</td><td><strong>${esc(r.title)}</strong><div class="mu">${esc(sn(sc(r)))} · ${esc(r.name||'')}</div><div style="margin-top:6px"><a class="doc-link" onclick="openRec('${esc(r.id)}')">Open</a> &nbsp;·&nbsp; <a class="doc-link" style="color:#b91c1c" onclick="delOne('${esc(r.id)}')">Delete</a></div></td></tr>`).join('')}</tbody></table>`:'<p class="mu">No files match.</p>';
+ $('#allList').innerHTML=L.length?`<table><thead><tr><th></th><th>Date</th><th>File</th></tr></thead><tbody>${L.map(r=>`<tr><td><input type="checkbox" style="width:22px;height:22px" ${sel.has(r.id)?'checked':''} onchange="selTog('${esc(r.id)}',this.checked)"></td><td style="white-space:nowrap">${fd(r.date)}</td><td><strong>${esc(dispTitle(r))}</strong><div class="mu">${esc(sn(sc(r)))} · ${esc(r.name||'')}</div><div style="margin-top:6px"><a class="doc-link" onclick="openRec('${esc(r.id)}')">Open</a> &nbsp;·&nbsp; <a class="doc-link" style="color:#b91c1c" onclick="delOne('${esc(r.id)}')">Delete</a></div></td></tr>`).join('')}</tbody></table>`:'<p class="mu">No files match.</p>';
  selUi()}
 function selUi(){const b=$('#allDel');b.textContent='🗑 Delete selected ('+sel.size+')';b.disabled=!sel.size;const all=shown.length&&shown.every(id=>sel.has(id));$('#allTog').textContent=all?'☐ Clear selection':'☑ Select all shown'}
 function selTog(id,on){on?sel.add(id):sel.delete(id);selUi()}
@@ -1485,14 +1504,14 @@ async function syncNow(){toast('Syncing…');await load();renderUploads();if(syn
 async function openRec(id){const r=R.find(x=>x.id===id);if(!r)return;curRec=id;const x=X(r),s=sc(r);
  $('#recTitle').textContent=r.title;
  const meds=(x.m||[]).map(i=>[i.n,i.f,i.d,i.u].filter(Boolean).join(' · ')),ax=[x.s?'<b>'+esc(x.s)+'</b>':'',x.f?esc(x.f):'',meds.length?'<b>Medicines read by AI (check the original):</b><br>'+meds.map(esc).join('<br>'):''].filter(Boolean).join('<br>');
- $('#recBody').innerHTML=`<div class="pv" id="pv">Loading file…</div>${ax?`<div class="ai-out" style="margin:0 0 10px">${ax}</div>`:''}<label class="f">Title<input type="text" id="m1" value="${esc(r.title)}"></label><div class="two"><label class="f">Date<input type="date" id="m2" value="${esc(r.date)}"></label><label class="f">Section<select id="m3">${SEC.map(q=>`<option value="${q[0]}" ${q[0]===s?'selected':''}>${esc(q[1])}</option>`).join('')}</select></label></div><label class="f">Country<select id="m5"><option value="">— not set —</option>${COUNTRIES.map(c=>`<option ${cn(r)===c?'selected':''}>${c}</option>`).join('')}</select></label><label class="f">Notes<textarea id="m4" rows="3">${esc(txt(r))}</textarea></label><div class="bar"><button class="btn-3d btn-teal" onclick="saveRec()">Save</button><button class="btn-3d btn-white" onclick="rereadRec()">🔎 Read with AI</button><a class="btn-3d btn-white" id="dl" target="_blank" rel="noopener">Open / download</a><button class="btn-3d btn-red" style="margin-left:auto" onclick="delRec()">Delete</button></div>`;
+ $('#recBody').innerHTML=`<div class="pv" id="pv">Loading file…</div>${ax?`<div class="ai-out" style="margin:0 0 10px">${ax}</div>`:''}<label class="f">Title<input type="text" id="m1" value="${esc(dispTitle(r))}"></label><div class="two"><label class="f">Date<input type="date" id="m2" value="${esc(r.date)}"></label><label class="f">Section<select id="m3">${SEC.map(q=>`<option value="${q[0]}" ${q[0]===s?'selected':''}>${esc(q[1])}</option>`).join('')}</select></label></div><label class="f">Country<select id="m5"><option value="">— not set —</option>${COUNTRIES.map(c=>`<option ${cn(r)===c?'selected':''}>${c}</option>`).join('')}</select></label><label class="f">Notes<textarea id="m4" rows="3">${esc(txt(r))}</textarea></label><div class="bar"><button class="btn-3d btn-teal" onclick="saveRec()">Save</button><button class="btn-3d btn-white" onclick="rereadRec()">🔎 Read with AI</button><a class="btn-3d btn-white" id="dl" target="_blank" rel="noopener">Open / download</a><button class="btn-3d btn-red" style="margin-left:auto" onclick="delRec()">Delete</button></div>`;
  $('#recModal').classList.add('open');syncHist();
  try{const b=await getBlob(r),u=U[r.fid]||(U[r.fid]=URL.createObjectURL(b));if(curRec!==id||!$('#pv'))return;
   if(r.type==='application/pdf')showPdf(b,$('#pv')).catch(e=>{if($('#pv')){$('#pv').classList.remove('pdf');$('#pv').textContent='Could not show this PDF here ('+e.message+'). Tap Open / download.'}});else $('#pv').innerHTML=`<img src="${u}" alt="">`;
   const a=$('#dl');a.href=u;a.download=r.name||'file';a.onclick=e=>{if(isApk()){e.preventDefault();shareRec(r)}}}catch(e){if($('#pv'))$('#pv').textContent='Could not load the file: '+e.message}}
 function closeRec(){curRec=null;$('#recModal').classList.remove('open');syncHist()}
 async function saveRec(){const r=R.find(x=>x.id===curRec);if(!r)return;const o={...r},x=X(r);x.c=$('#m5').value;Object.assign(r,{title:$('#m1').value.trim()||r.title,date:$('#m2').value,sec:$('#m3').value,note:pack($('#m4').value.trim(),x)});try{await api({a:'upd',id:r.id,sec:r.sec,title:r.title,date:r.date,note:r.note});snap();closeRec();renderUploads();toast('Saved')}catch(e){Object.assign(r,o);toast('Not saved: '+e.message)}}
-async function rereadRec(){const r=R.find(x=>x.id===curRec);if(!r)return;if(!hasKey()){toast('Add your free Gemini key in Settings first');return}toast('Reading with AI…');try{const b=await getBlob(r),g=await ai(b,r.type||'image/jpeg'),x=X(r);applyAI(x,g);const note=pack(txt(r),x);await api({a:'upd',id:r.id,sec:sc(r),title:r.title,date:r.date,note});r.sec=sc(r);r.note=note;snap();toast('Read by AI');openRec(r.id);renderUploads()}catch(e){toast('Could not read: '+e.message)}}
+async function rereadRec(){const r=R.find(x=>x.id===curRec);if(!r)return;if(!hasKey()){toast('Add your free Gemini key in Settings first');return}toast('Reading with AI…');try{const b=await getBlob(r),g=await ai(b,r.type||'image/jpeg'),x=X(r);applyAI(x,g);x.ha=1;if(!String(r.title||'').trim())r.title=String(x.h||x.s||dispTitle(r)).slice(0,90);const note=pack(txt(r),x);await api({a:'upd',id:r.id,sec:sc(r),title:r.title,date:r.date,note});r.sec=sc(r);r.note=note;snap();toast('Read by AI');openRec(r.id);renderUploads()}catch(e){toast('Could not read: '+e.message)}}
 async function delRec(){const r=R.find(x=>x.id===curRec);if(!r||!confirm('Delete this record and its file?'))return;try{await api({a:'del',id:r.id});tx('readwrite',s=>s.delete(r.fid));R=R.filter(x=>x.id!==r.id);snap();closeRec();renderUploads();foot()}catch(e){toast('Not deleted: '+e.message)}}
 
 /* ---- settings ---- */
@@ -1609,7 +1628,7 @@ function addFiles(fl){fl=[...fl];if(!fl.length)return;
  upRunner()}
 async function upRunner(){if(upRun)return;upRun=true;upT0=Date.now();upVer='';clearInterval(upTm);upTm=setInterval(upRender,500);upRender();
  try{let it;while((it=upItems.find(i=>i.st==='wait')))await upOne(it);if(upItems.some(i=>i.st==='ok'))await upVerify()}
- finally{upRun=false;upT1=Date.now();clearInterval(upTm);upRender();const ok=upItems.filter(i=>i.st==='ok').length,er=upItems.filter(i=>i.st==='err').length;toast(ok+' of '+upItems.length+' saved online'+(er?' · '+er+' failed – see the box at the top':''))}}
+ finally{upRun=false;upT1=Date.now();clearInterval(upTm);upRender();const ok=upItems.filter(i=>i.st==='ok').length,er=upItems.filter(i=>i.st==='err').length;toast(ok+' of '+upItems.length+(upItems.every(i=>i.rr)?' headings captured':' saved online')+(er?' · '+er+' failed – see the box at the top':''))}}
 const upTO=p=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('AI took longer than 2 minutes')),120000))]);
 function upReread(){if(!hasKey()){toast('Add your free Gemini key in Settings first');navigateTo('settings');return}
  if(upRun){toast('Wait for the current upload to finish');return}
@@ -1618,7 +1637,7 @@ function upReread(){if(!hasKey()){toast('Add your free Gemini key in Settings fi
  upItems=L.map(r=>({rr:r.id,name:r.title,st:'wait',msg:''}));upRunner()}
 async function upRe1(it){const r=R.find(x=>x.id===it.rr);
  try{if(!r)throw new Error('Record not found');it.st='ai';it.t0=Date.now();upRender();
-  const b=await getBlob(r),g=await upTO(ai(b,r.type||'image/jpeg')),x=X(r);applyAI(x,g);const note=pack(txt(r),x);
+  const b=await getBlob(r),g=await upTO(ai(b,r.type||'image/jpeg')),x=X(r);applyAI(x,g);x.ha=1;if(!String(r.title||'').trim())r.title=String(x.h||x.s||dispTitle(r)).slice(0,90);const note=pack(txt(r),x);
   it.st='save';it.t0=Date.now();upRender();await api({a:'upd',id:r.id,sec:sc(r),title:r.title,date:r.date,note});
   r.sec=sc(r);r.note=note;it.rid=r.id;it.sec=sc(r);it.st='ok';it.msg='Heading captured: '+(x.h||x.s||'not found in this file');snap();renderUploads();await wait(1500)
  }catch(e){it.st='err';it.msg=e.message||'Failed'}
@@ -1628,7 +1647,7 @@ async function upOne(it){if(it.rr)return upRe1(it);const f=it.f;
   let type=f.type||(/\.pdf$/i.test(f.name)?'application/pdf':'image/jpeg'),g={},warn='';
   if(cfg.auto!==false&&hasKey()){it.st='ai';it.t0=Date.now();upRender();try{g=await upTO(ai(f,type))}catch(e){warn=' (AI could not read it: '+(e.message||'error')+'; sorted by file name)'}}
   it.st='save';it.t0=Date.now();upRender();
-  const aiSec=SEC.some(s=>s[0]===g.section)?g.section:null,sec=aiSec||it.cat||guess(f.name)||'scan',x={};it.how=aiSec?' – sorted by AI':(it.cat?' – the folder you were in':' – sorted by file name');applyAI(x,g);if(!x.c&&gcn(f.name))x.c=gcn(f.name);
+  const aiSec=SEC.some(s=>s[0]===g.section)?g.section:null,sec=aiSec||it.cat||guess(f.name)||'scan',x={};it.how=aiSec?' – sorted by AI':(it.cat?' – the folder you were in':' – sorted by file name');applyAI(x,g);if(!warn&&cfg.auto!==false&&hasKey())x.ha=1;if(!x.c&&gcn(f.name))x.c=gcn(f.name);
   const r={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),sec,title:String(g.heading||g.title||'').trim().slice(0,90)||f.name.replace(/\.[^.]+$/,''),date:/^\d{4}-\d\d-\d\d$/.test(g.date||'')?g.date:new Date(f.lastModified||Date.now()).toISOString().slice(0,10),note:pack((g.summary||'')+(g.meds&&!x.m?' | Medicines (AI-read, check the original): '+g.meds:''),x),type,name:f.name,thumb:''};
   let data,blob=f;
   if(type==='application/pdf')data=await b64(f);else{try{const full=await img(f,2400,.9);data=full.split(',')[1];r.thumb=await img(f,260,.6);r.type=type='image/jpeg';blob=await (await fetch(full)).blob()}catch(e){data=await b64(f)}}
@@ -1650,12 +1669,12 @@ const liveH=(t,n)=>'<h3 style="margin-top:0;color:#15803d">📥 '+t+' <span clas
 function renderLive(){
  const LB={mri:['Scan Date','Study'],ct:['Scan Date','CT Study'],eye:['Date','Modality / report'],eeg:['Date','Modality / report']};
  LIVE.forEach(([k,n])=>{const e=$('#live-'+k);if(!e)return;const L=R.filter(r=>sc(r)===k).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
-  e.innerHTML=liveH('From your uploaded '+n+' reports (date-wise)',L.length)+(L.length?'<div class="table-wrap"><table><thead><tr><th>'+LB[k][0]+'</th><th>'+LB[k][1]+'</th><th>Key measurements &amp; findings</th><th>Clinical interpretation</th><th>Country</th><th></th></tr></thead><tbody>'+L.map(r=>{const x=X(r),fnd=[x.k?'<b>'+esc(x.k)+'</b>':'',x.f?esc(x.f):''].filter(Boolean).join('<br>')||(x.i?'':(txt(r)?esc(txt(r).slice(0,300)):'<span class="mu">Not read yet – tap “Capture headings from all reports”.</span>'));return '<tr><td style="white-space:nowrap">'+fd(r.date)+'</td><td><b>'+esc(x.h||x.s||r.title)+'</b>'+(x.hp?'<div class="mu">'+esc(x.hp)+'</div>':'')+(x.h&&x.s&&x.s!==x.h?'<div class="mu">'+esc(x.s)+'</div>':'')+'</td><td>'+(fnd||'—')+'</td><td>'+(x.i?esc(x.i):'—')+'</td><td>'+esc(cn(r)||'—')+'</td><td><a class="doc-link" onclick="openRec(\''+esc(r.id)+'\')">Open</a></td></tr>'}).join('')+'</tbody></table></div>':'<p class="mu">No '+n+' report uploaded yet. Upload it in Medical Records → '+n+'; it appears here automatically.</p>');});
+  e.innerHTML=liveH('From your uploaded '+n+' reports (date-wise)',L.length)+(L.length?'<div class="table-wrap"><table><thead><tr><th>'+LB[k][0]+'</th><th>'+LB[k][1]+'</th><th>Key measurements &amp; findings</th><th>Clinical interpretation</th><th>Country</th><th></th></tr></thead><tbody>'+L.map(r=>{const x=X(r),fnd=[x.k?'<b>'+esc(x.k)+'</b>':'',x.f?esc(x.f):''].filter(Boolean).join('<br>')||(x.i?'':(txt(r)?esc(txt(r).slice(0,300)):'<span class="mu">Not read yet – tap “Capture headings from all reports”.</span>'));return '<tr><td style="white-space:nowrap">'+fd(r.date)+'</td><td><b>'+esc(x.h||x.s||dispTitle(r))+'</b>'+(x.hp?'<div class="mu">'+esc(x.hp)+'</div>':'')+(x.h&&x.s&&x.s!==x.h?'<div class="mu">'+esc(x.s)+'</div>':'')+'</td><td>'+(fnd||'—')+'</td><td>'+(x.i?esc(x.i):'—')+'</td><td>'+esc(cn(r)||'—')+'</td><td><a class="doc-link" onclick="openRec(\''+esc(r.id)+'\')">Open</a></td></tr>'}).join('')+'</tbody></table></div>':'<p class="mu">No '+n+' report uploaded yet. Upload it in Medical Records → '+n+'; it appears here automatically.</p>');});
  const m=$('#live-meds');if(!m)return;const RX=R.filter(r=>sc(r)==='rx').sort(byDate),top=RX[0],act=new Set(((top&&X(top).m)||[]).map(i=>i.n.toLowerCase())),seen=new Map();
- RX.forEach(r=>{(X(r).m||[]).forEach(i=>{const k=i.n.toLowerCase();if(!seen.has(k))seen.set(k,{...i,date:r.date,id:r.id,hd:X(r).h||r.title})})});
+ RX.forEach(r=>{(X(r).m||[]).forEach(i=>{const k=i.n.toLowerCase();if(!seen.has(k))seen.set(k,{...i,date:r.date,id:r.id,hd:dispTitle(r)})})});
  const lnk=(id,t)=>'<a class="doc-link" onclick="openRec(\''+esc(id)+'\')">'+t+'</a>';
  const RXs=[...RX].reverse();
- m.innerHTML=liveH('Uploaded prescriptions (date-wise)',RX.length)+'<div class="table-wrap"><table><thead><tr><th>Date</th><th>Prescription</th><th>Medicines in it</th><th>Country</th><th></th></tr></thead><tbody>'+(RXs.length?RXs.map(r=>{const x=X(r),ms=(x.m||[]).map(i=>esc([i.n,i.d].filter(Boolean).join(' – '))).join('<br>');return '<tr><td style="white-space:nowrap">'+fd(r.date)+'</td><td><b>'+esc(x.h||r.title)+'</b>'+(x.hp?'<div class="mu">'+esc(x.hp)+'</div>':'')+'</td><td>'+(ms||'<span class="mu">Not read yet – tap “Capture headings from all reports”.</span>')+'</td><td>'+esc(cn(r)||'—')+'</td><td>'+lnk(r.id,'Open')+'</td></tr>'}).join(''):'<tr><td colspan="5" class="mu">No prescription uploaded yet. Upload it in Medical Records → Prescription.</td></tr>')+'</tbody></table></div>'
+ m.innerHTML=liveH('Uploaded prescriptions (date-wise)',RX.length)+'<div class="table-wrap"><table><thead><tr><th>Date</th><th>Prescription</th><th>Medicines in it</th><th>Country</th><th></th></tr></thead><tbody>'+(RXs.length?RXs.map(r=>{const x=X(r),ms=(x.m||[]).map(i=>esc([i.n,i.d].filter(Boolean).join(' – '))).join('<br>');return '<tr><td style="white-space:nowrap">'+fd(r.date)+'</td><td><b>'+esc(x.h||dispTitle(r))+'</b>'+(x.hp?'<div class="mu">'+esc(x.hp)+'</div>':'')+'</td><td>'+(ms||'<span class="mu">Not read yet – tap “Capture headings from all reports”.</span>')+'</td><td>'+esc(cn(r)||'—')+'</td><td>'+lnk(r.id,'Open')+'</td></tr>'}).join(''):'<tr><td colspan="5" class="mu">No prescription uploaded yet. Upload it in Medical Records → Prescription.</td></tr>')+'</tbody></table></div>'
  +'<h3 style="color:#15803d">💊 All medicines from your prescriptions <span class="badge">'+seen.size+'</span></h3><div class="table-wrap"><table><thead><tr><th>Medicine</th><th>Formula</th><th>Dosage</th><th>Status</th><th>Used for</th><th>Last prescribed (report)</th></tr></thead><tbody>'+(seen.size?[...seen.values()].map(i=>'<tr><td><b>'+esc(i.n)+'</b></td><td>'+esc(i.f||'—')+'</td><td>'+esc(i.d||'—')+'</td><td>'+(act.has(i.n.toLowerCase())?'<b style="color:#15803d">Active</b>':'Inactive')+'</td><td>'+esc(i.u||'—')+'</td><td style="white-space:nowrap">'+lnk(i.id,fd(i.date))+'<div class="mu">'+esc(i.hd||'')+'</div></td></tr>').join(''):'<tr><td colspan="6" class="mu">No medicines read yet.</td></tr>')+'</tbody></table></div><p class="mu">Active = listed in the newest uploaded prescription. Read by AI – always check the original paper.</p>'}
 
 /* Emergency Card follows the newest reports (manual edits win) */
@@ -1670,7 +1689,12 @@ function renderSosLive(){const e=$('#sosLive');if(!e)return;const rx=R.filter(r=
 function editCardField(f){const c=CF.find(q=>q[0]===f),v=prompt(c[1]+' (leave empty to follow the reports again)',card[f]||'');if(v===null)return;card.man=card.man||{};const t=v.trim();if(t)card.man[f]=t;else{delete card.man[f];card[f]=''}cardFromRecs();snap();pc();renderSosLive();fillSosQr()}
 function cardUpdateBtn(){cardFromRecs();renderSosLive();fillSosQr();toast('Emergency card checked against '+R.length+' reports')}
 
-function liveRefresh(){try{foot();cardFromRecs();renderLive();renderSosLive();const a=$('#anCount');if(a)a.textContent=R.length;if($('#sosModal').classList.contains('open'))fillSosQr()}catch(e){console.error(e)}}
+const dispTitle=r=>{const x=X(r);return String(x.h||r.title||'').trim()||String(r.name||'').replace(/\.[^.]+$/,'').trim()||(sn(sc(r))+' – '+fd(r.date))};
+var autoTried=new Set(),autoT=null;
+function autoHeads(){if(upRun||!cfg.url||!cfg.pin||!hasKey()||cfg.auto===false||sync.s!=='ok'||navigator.onLine===false)return;
+ const L=R.filter(r=>['rx','mri','ct','eye','eeg'].includes(sc(r))&&!X(r).h&&!X(r).ha&&!autoTried.has(r.id)).slice(0,5);if(!L.length)return;
+ L.forEach(r=>autoTried.add(r.id));upItems=L.map(r=>({rr:r.id,name:dispTitle(r),st:'wait',msg:''}));upRunner()}
+function liveRefresh(){clearTimeout(autoT);autoT=setTimeout(autoHeads,2500);try{foot();cardFromRecs();renderLive();renderSosLive();const a=$('#anCount');if(a)a.textContent=R.length;if($('#sosModal').classList.contains('open'))fillSosQr()}catch(e){console.error(e)}}
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&!upRun&&cfg.url&&cfg.pin&&Date.now()-(upT1||0)>20000){await load();renderUploads()}});
 
 /* ===== v3: phone back button goes one screen back instead of closing the app ===== */
