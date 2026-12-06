@@ -123,10 +123,6 @@
     flex-wrap: wrap;
     gap: 8px;
   }
-  .nav-history {
-    display: flex;
-    gap: 8px;
-  }
 
   /* Cards */
   .card {
@@ -426,9 +422,7 @@
   @media (min-width: 768px) { .bottom-nav { display: none; } body { padding-bottom: 20px; } }
   @media (max-width: 767px) {
     .nav-tabs, .quick-grid { display: none; }            /* the bottom bar already has these buttons */
-    .nav-bar { padding: 6px 8px; margin-bottom: 10px; }
-    .nav-history { gap: 8px; }
-    .nav-history .btn-3d { padding: 6px 12px; font-size: 0.78rem; min-height: 34px; }
+    .nav-bar { display: none; }                          /* empty on phones: the bottom bar + phone back button replace it */
     .container { padding: 10px; }
     .card { padding: 14px; }
     .card h2 { flex-wrap: wrap; gap: 6px; justify-content: flex-start; }
@@ -468,7 +462,7 @@
   .bottom-nav button.on { background: #15803d; color: #fff; box-shadow: 0 1px 3px rgba(21,128,61,0.4); }
   .bottom-nav { box-shadow: 0 -1px 6px rgba(15,23,42,0.08); }
   .cats .cat.btn-white { border-color: #cbd5e1; }
-  .nav-bar, .nav-tabs, .nav-history { gap: 8px; }
+  .nav-bar, .nav-tabs { gap: 8px; }
   .card { border-radius: 12px; }
   /* SOS card: contact and ambulance buttons sit in a tidy row, same size */
   .sos-table td .btn-3d { display: inline-flex; margin: 3px 6px 3px 0; padding: 8px 12px; min-height: 38px; font-size: 0.84rem; }
@@ -539,7 +533,7 @@
   html { font-size: 14px; -webkit-text-size-adjust: 100%; scroll-behavior: auto; }
   button, a, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   .btn-3d, .btn-teal, .btn-red, .btn-white, .btn-gold, .cats .cat, .bottom-nav button, .bottom-nav button.on,
-  #menuBtn, #menuPanel, #menuPanel button, .nav-tabs .btn-3d, .nav-history .btn-3d { border-radius: 0 !important; }
+  #menuBtn, #menuPanel, #menuPanel button, .nav-tabs .btn-3d { border-radius: 0 !important; }
   .btn-3d, .btn-teal, .btn-red, .btn-white, .btn-gold { box-shadow: 0 1px 2px rgba(15,23,42,0.18) !important; transition: background-color .1s, filter .1s !important; }
   .btn-3d:hover { filter: none; }
   .btn-3d:active { transform: none !important; filter: brightness(0.92); box-shadow: 0 1px 2px rgba(15,23,42,0.18) !important; }
@@ -600,7 +594,7 @@
 
 <div class="container">
 
-  <!-- TOP NAVIGATION WITH PREV / NEXT HISTORY -->
+  <!-- TOP NAVIGATION (desktop tabs; phone uses the bottom bar and the phone back button) -->
   <div class="nav-bar">
     <div class="nav-tabs">
       <button class="btn-3d btn-white active-tab" data-target="home" onclick="navigateTo('home')">🏠 Home</button>
@@ -609,10 +603,6 @@
       <button class="btn-3d btn-white" data-target="quran" onclick="navigateTo('quran')">📖 Quran & Reciters</button>
       <button class="btn-3d btn-white" data-target="doctors" onclick="navigateTo('doctors')">🩺 Doctors</button>
       <button class="btn-3d btn-white" data-target="settings" onclick="navigateTo('settings')">⚙️ Settings</button>
-    </div>
-    <div class="nav-history">
-      <button class="btn-3d btn-white" id="btnPrev" onclick="goBack()">◀ Prev</button>
-      <button class="btn-3d btn-white" id="btnNext" onclick="goForward()">Next ▶</button>
     </div>
   </div>
 
@@ -1359,8 +1349,6 @@
       btn.classList.toggle('active-tab', btn.getAttribute('data-target') === sectionId);
     });
 
-    document.getElementById('btnPrev').disabled = (navIndex <= 0);
-    document.getElementById('btnNext').disabled = (navIndex >= navHistory.length - 1);
     if (sectionId === 'records') { upCat = null; allView = false; renderRecords(); }
     if (sectionId === 'settings') renderSettings();
     if (sectionId === 'doctors') renderDoctors();
@@ -1381,13 +1369,6 @@
   function goBack() {
     if (navIndex > 0) {
       navIndex--;
-      renderSection(navHistory[navIndex]);
-    }
-  }
-
-  function goForward() {
-    if (navIndex < navHistory.length - 1) {
-      navIndex++;
       renderSection(navHistory[navIndex]);
     }
   }
@@ -1537,8 +1518,8 @@ function foot(){const s=connState(),e=$('#liveStatus');if(e)e.innerHTML='<span c
  const ms=$('#menuStat');if(ms)ms.innerHTML='<i class="cdot" style="background:'+DOTC[s.lvl]+'"></i>'+esc(s.label);
  const cs=$('#infoConnSum');if(cs)cs.textContent=s.label}
 /* ---- header menu ---- */
-function openMenu(){foot();const cur=navHistory[navIndex];document.querySelectorAll('#menuPanel button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===cur));$('#menuPanel').classList.add('open');$('#menuBack').classList.add('open');$('#menuBtn').setAttribute('aria-expanded','true')}
-function closeMenu(){const p=$('#menuPanel');if(!p)return;p.classList.remove('open');$('#menuBack').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false')}
+function openMenu(){foot();const cur=navHistory[navIndex];document.querySelectorAll('#menuPanel button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===cur));$('#menuPanel').classList.add('open');$('#menuBack').classList.add('open');$('#menuBtn').setAttribute('aria-expanded','true');syncHist()}
+function closeMenu(){const p=$('#menuPanel');if(!p)return;const was=p.classList.contains('open');p.classList.remove('open');$('#menuBack').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false');if(was)syncHist()}
 function toggleMenu(ev){if(ev)ev.stopPropagation();$('#menuPanel').classList.contains('open')?closeMenu():openMenu()}
 function menuGo(id){closeMenu();if(id==='info'){navigateTo('settings');setTimeout(()=>{const e=$('#appInfo');if(e)e.scrollIntoView({block:'start'})},60)}else navigateTo(id)}
 addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
@@ -1803,27 +1784,34 @@ function autoHeads(){if(upRun||!cfg.url||!cfg.pin||!hasKey()||cfg.auto===false||
 function liveRefresh(){clearTimeout(autoT);autoT=setTimeout(autoHeads,2500);try{foot();cardFromRecs();renderLive();renderSosLive();const a=$('#anCount');if(a)a.textContent=R.length;if($('#sosModal').classList.contains('open'))fillSosQr()}catch(e){console.error(e)}}
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&!upRun&&cfg.url&&cfg.pin&&Date.now()-(upT1||0)>20000){await load();renderUploads()}});
 
-/* ===== v3: phone back button goes one screen back instead of closing the app ===== */
-var histDepth=0,navIgnore=0,atBase=false,baseT=null,navReady=false,guarded=false,capBack=false,lastBack=0;
-function navLayers(){let n=0;['sosModal','docModal','recModal'].forEach(i=>{const e=document.getElementById(i);if(e&&e.classList.contains('open'))n++});if(navHistory[navIndex]==='records'&&(upCat||allView))n++;return n+Math.max(0,navIndex)}
+/* ===== v3.6: phone back button = one screen back. The app closes only from Home (press back twice) ===== */
+var histDepth=0,navIgnore=0,atBase=false,baseT=null,navReady=false,guarded=false,capOn=false,lastBack=0;
+function menuOpen(){const p=document.getElementById('menuPanel');return !!(p&&p.classList.contains('open'))}
+function navLayers(){let n=0;['sosModal','docModal','recModal'].forEach(i=>{const e=document.getElementById(i);if(e&&e.classList.contains('open'))n++});if(menuOpen())n++;if(navHistory[navIndex]==='records'&&(upCat||allView))n++;return n+Math.max(0,navIndex)}
 function syncHist(){if(!navReady)return;
  if(!guarded){guarded=true;history.pushState({g:1},'')}
  if(atBase){history.pushState({g:1},'');atBase=false;clearTimeout(baseT)}
  const t=navLayers();
  if(t>histDepth){for(let i=histDepth;i<t;i++)history.pushState({d:i+1},'');histDepth=t}
  else if(t<histDepth){navIgnore++;history.go(-(histDepth-t));histDepth=t}}
-function navBack(){const m=['recModal','docModal','sosModal'].find(i=>document.getElementById(i).classList.contains('open'));
+function navBack(){if(menuOpen()){closeMenu();return}
+ const m=['recModal','docModal','sosModal'].find(i=>document.getElementById(i).classList.contains('open'));
  if(m){({recModal:closeRec,docModal:closeDoc,sosModal:closeSOS})[m]();return}
  if(navHistory[navIndex]==='records'&&(upCat||allView)){closeCat();return}
  if(navIndex>0)goBack()}
-addEventListener('popstate',()=>{if(navIgnore>0){navIgnore--;return}
+addEventListener('popstate',()=>{if(!navReady)return;if(navIgnore>0){navIgnore--;return}
  if(histDepth>0){histDepth--;navBack();syncHist();return}
  atBase=true;toast('Press back again to exit');clearTimeout(baseT);baseT=setTimeout(()=>{if(atBase){history.pushState({g:1},'');atBase=false}},2200)});
-try{const AP=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(AP&&typeof AP.addListener==='function'){const h=AP.addListener('backButton',()=>{if(navLayers()>0){navBack();return}if(Date.now()-lastBack<2200){try{AP.exitApp()}catch(e){}return}lastBack=Date.now();toast('Press back again to exit')});if(h&&h.catch)h.catch(()=>{});capBack=true}}catch(e){}
-if(!capBack)try{history.replaceState({b:1},'');navReady=true;document.addEventListener('click',()=>{if(!guarded){guarded=true;history.pushState({g:1},'')}},true)}catch(e){}
+/* Android app (Capacitor): the plugin handles the back button itself; browser history is used only if the plugin is not there */
+function histInit(){if(capOn)return;try{history.replaceState({b:1},'');navReady=true;document.addEventListener('click',()=>{if(navReady&&!guarded){guarded=true;history.pushState({g:1},'')}},true)}catch(e){}}
+try{const AP=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;
+ if(AP&&typeof AP.addListener==='function'){
+  const h=AP.addListener('backButton',()=>{if(navLayers()>0){navBack();return}if(Date.now()-lastBack<2200){try{AP.exitApp()}catch(e){}return}lastBack=Date.now();toast('Press back again to exit')});
+  Promise.resolve(h).then(()=>{capOn=true;navReady=false}).catch(()=>{})}}catch(e){}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
   renderSection('home');
+  histInit();
 </script>
 </body>
 </html>
