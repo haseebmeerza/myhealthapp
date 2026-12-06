@@ -555,6 +555,19 @@
   .bottom-nav button { color: #14532d !important; font-size: 0.74rem !important; font-weight: 800 !important; letter-spacing: 0.1px; }
   .bottom-nav button .i { font-size: 1.3rem; }
   .bottom-nav button.on { background: #15803d !important; color: #fff !important; box-shadow: 0 1px 2px rgba(15,23,42,0.25) !important; }
+  /* small float / zoom (gentle, no bounce) */
+  .bottom-nav button { transition: transform .12s ease-out, background-color .1s, color .1s !important; }
+  .bottom-nav button.on { transform: translateY(-2px) scale(1.06) !important; }
+  .bottom-nav button:active { transform: scale(0.94) !important; }
+  .btn-3d { transition: transform .1s ease-out, background-color .1s, filter .1s !important; }
+  .btn-3d:active { transform: scale(0.97) !important; }
+  /* ===== v3.7 small float / zoom (gentle, no bounce) ===== */
+  .bottom-nav button { transition: transform .15s ease-out, background-color .12s, color .12s !important; }
+  .bottom-nav button.on { transform: translateY(-2px) scale(1.06) !important; }
+  .bottom-nav button:active { transform: scale(1.08) !important; }
+  .bottom-nav button.on:active { transform: translateY(-2px) scale(1.1) !important; }
+  .btn-3d { transition: transform .12s ease-out, background-color .1s, filter .1s !important; }
+  .btn-3d:active { transform: scale(1.03) !important; filter: brightness(0.94); }
 </style>
 </head>
 <body>
