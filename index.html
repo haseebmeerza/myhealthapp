@@ -549,6 +549,12 @@
   .ayat-urdu { white-space: nowrap; font-size: clamp(0.7rem, 3.7vw, 0.98rem); }
   .ayat-ref { white-space: nowrap; }
   .bottom-nav { border-radius: 0 !important; margin: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; }
+  .qrwrap svg { width: 150px; height: 150px; }
+  /* ===== v3.6 bottom bar: light green background, bold readable labels, very light shadow ===== */
+  .bottom-nav { background: #e3f4e8 !important; border-top: 1px solid #b7dcc3 !important; box-shadow: 0 -1px 3px rgba(15,23,42,0.10) !important; }
+  .bottom-nav button { color: #14532d !important; font-size: 0.74rem !important; font-weight: 800 !important; letter-spacing: 0.1px; }
+  .bottom-nav button .i { font-size: 1.3rem; }
+  .bottom-nav button.on { background: #15803d !important; color: #fff !important; box-shadow: 0 1px 2px rgba(15,23,42,0.25) !important; }
 </style>
 </head>
 <body>
@@ -778,6 +784,7 @@
         </div>
         <div class="table-wrap" id="catList"></div>
       </div>
+      <div class="statc" data-cat="rx" style="display:none"><div class="card" id="medSel"></div></div>
       <div class="statc" data-cat="rx" style="display:none"><div class="card">
       <h2>Medication & Hormone Replacement Table <span class="badge">Active Regimen</span></h2>
       <div class="table-wrap">
@@ -1533,13 +1540,13 @@ function infoSave(){const I=infoStore(),e=$('#it_all');if(!e)return;I.t={all:e.v
 const CATS=[['rx','💊','Prescription','meds'],['lab','🧪','Lab Reports',''],['mri','🧲','MRI','mri'],['ct','🩻','CT Scan','ct'],['eye','👁️','Eye (OCT / Visual Fields)','eye'],['eeg','⚡','EEG','eeg'],['dx','📋','Diagnosis & Hospital Reports',''],['scan','📎','Other Papers','']];
 const catOf=k=>CATS.find(c=>c[0]===k),cnt=k=>R.filter(r=>sc(r)===k).length,byDate=(a,b)=>(b.date||'').localeCompare(a.date||'');
 function recTable(L,showSec){return `<table><thead><tr><th>Date</th><th>Title</th>${showSec?'<th>Folder</th>':''}<th>Country</th><th></th></tr></thead><tbody>${L.map(r=>`<tr><td style="white-space:nowrap">${fd(r.date)}</td><td><strong>${esc(dispTitle(r))}</strong><div class="mu">${esc([(X(r).h&&X(r).h!==dispTitle(r))?X(r).h:'',X(r).hp||''].filter(Boolean).join(' · '))}</div><div class="mu">${esc(txt(r).slice(0,90))}</div></td>${showSec?`<td>${esc(sn(sc(r)))}</td>`:''}<td>${esc(cn(r))||'—'}</td><td><a class="doc-link" onclick="openRec('${esc(r.id)}')">Open</a></td></tr>`).join('')}</tbody></table>`}
-function openCat(k){upCat=k;allView=false;renderRecords();window.scrollTo({top:0,behavior:'smooth'});syncHist()}
-function closeCat(){upCat=null;allView=false;renderRecords();window.scrollTo({top:0,behavior:'smooth'});syncHist()}
+function openCat(k){upCat=k;allView=false;renderRecords();window.scrollTo(0,0);syncHist()}
+function closeCat(){upCat=null;allView=false;renderRecords();window.scrollTo(0,0);syncHist()}
 function gotoAnalysis(id){navigateTo('analysis');const b=document.querySelector(`.analysis-selector button[onclick*="'${id}'"]`);if(b)switchAnalysis(id,b)}
 function renderRecords(){
  $('#upBadge').textContent=R.length+' online';
  const home=!upCat&&!allView,cat=!!upCat&&!allView;$('#recHome').style.display=home?'':'none';$('#recCat').style.display=cat?'':'none';$('#recAll').style.display=allView?'':'none';
- document.querySelectorAll('.statc').forEach(e=>e.style.display=(cat&&e.dataset.cat===upCat)?'':'none');
+ document.querySelectorAll('.statc').forEach(e=>e.style.display=(cat&&e.dataset.cat===upCat)?'':'none');if(cat&&upCat==='rx')renderMedSel();
  if(home){
   $('#allCnt').textContent=R.length;
   $('#recCats').innerHTML=CATS.map(([k,i,n])=>`<button class="btn-3d cat ${k==='rx'?'btn-teal span2':'btn-white'}" onclick="openCat('${k}')"><span class="ci">${i}</span><span class="ct"><b>${esc(n)}</b><small>${cnt(k)} file${cnt(k)==1?'':'s'}</small></span></button>`).join('');
@@ -1555,7 +1562,7 @@ function renderRecords(){
 function renderUploads(){renderRecords();liveRefresh()}
 
 /* ---- all files in one table (search, filter, delete one or many) ---- */
-function openAll(){allView=true;upCat=null;sel=new Set();$('#allQ').value='';$('#allF').value='';renderRecords();window.scrollTo({top:0,behavior:'smooth'});syncHist()}
+function openAll(){allView=true;upCat=null;sel=new Set();$('#allQ').value='';$('#allF').value='';renderRecords();window.scrollTo(0,0);syncHist()}
 let shown=[];
 function renderAll(){
  const cur=$('#allF').value,q=($('#allQ').value||'').trim().toLowerCase();
@@ -1609,8 +1616,21 @@ async function aiExplain(){if(!hasKey()){toast('Add your free Gemini key in Sett
  try{const o=await gem([{text:'You are helping parents understand their child\'s medical records. Below is a table from the family\'s own record app'+(extra?', plus lines read from newly uploaded reports':'')+'. In plain English give: 1) what changed over time, 2) what looks stable and what needs attention, 3) three questions to ask her doctors. Do not diagnose, do not give doses, never tell the family to start, stop or change any treatment. Say clearly this is a reading aid, not medical advice. Under 300 words, short bullets.\n\nTABLE:\n'+p.innerText+(extra?'\n\nNEW UPLOADED REPORTS:\n'+extra:'')}],{temperature:0.3,maxOutputTokens:2048});out.innerHTML=md(o.text)}catch(e){out.textContent='Could not explain: '+e.message}}
 
 /* ---- SOS card QR (plain text, works with any phone camera, no internet) ---- */
-function sosQrText(){const c=card||{},P=['SOS Mominah Haseeb Mirza','Craniopharyngioma',c.blood?'Blood '+asc(c.blood):'','Father '+(ph(c.fphone)||'+923452104860'),'Mother '+(ph(c.mphone)||'+923338696129'),'Steroid dependent',c.allergies?'Allergy '+asc(c.allergies):''].filter(Boolean);let o='';P.forEach(l=>{const t=o?o+'\n'+l:l;if(t.length<=110)o=t});return o}
+function sosQrText(){const c=card||{},P=['SOS Mominah Haseeb Mirza','Craniopharyngioma',c.blood?'Blood '+asc(c.blood):'','Father '+(ph(c.fphone)||'+923452104860'),'Mother '+(ph(c.mphone)||'+923338696129'),'Steroid dependent',c.allergies?'Allergy '+asc(c.allergies):''].filter(Boolean),LIM=330;let o='';P.forEach(l=>{const t=o?o+'\n'+l:l;if(t.length<=LIM)o=t});
+ const ms=medList().filter(m=>m.act);if(ms.length){let t=o+'\nMedicines now:',n=0;for(const m of ms){let d=String(m.d||'').replace(/\s+/g,' ').trim();if(d.length>26)d=d.slice(0,26).replace(/\s+\S*$/,'');const l='- '+asc([m.n,d].filter(Boolean).join(' '));if((t+'\n'+l).length>LIM-12)break;t+='\n'+l;n++}if(n)o=t+(n<ms.length?'\n+'+(ms.length-n)+' more (see app)':'')}
+ return o}
 function fillSosQr(){const t=sosQrText();$('#sosQr').innerHTML=qrSvg(t);$('#sosQrTxt').textContent=t}
+/* ---- medicines: Active / Inactive choice, saved with the card so every phone sees it ---- */
+const mk=n=>String(n||'').toLowerCase().replace(/\s+/g,' ').trim();let _ml=[];
+function medList(){const RX=R.filter(r=>sc(r)==='rx').sort(byDate),top=RX[0],d=new Set(((top&&X(top).m)||[]).map(i=>mk(i.n))),seen=new Map(),ms=(card&&card._ms)||{};
+ RX.forEach(r=>(X(r).m||[]).forEach(i=>{const k=mk(i.n);if(k&&!seen.has(k))seen.set(k,{...i,k,date:r.date,id:r.id,hd:dispTitle(r)})}));
+ return[...seen.values()].map(i=>({...i,set:i.k in ms,act:i.k in ms?!!ms[i.k]:d.has(i.k)}))}
+function medSet(i,v){const m=_ml[i];if(!m)return;card._ms=card._ms||{};card._ms[m.k]=v?1:0;pc();renderMedSel();renderSosLive()}
+function medAll(v){card._ms=card._ms||{};medList().forEach(m=>{card._ms[m.k]=v?1:0});pc();renderMedSel();renderSosLive()}
+function renderMedSel(){const e=$('#medSel');if(!e)return;_ml=medList();const n=_ml.filter(m=>m.act).length,kv=(k,v)=>v?`<span>${k}</span><b>${esc(v)}</b>`:'';
+ e.innerHTML=`<h2>💊 Current medicines <span class="badge">${n} active · ${_ml.length-n} inactive</span></h2><p class="mu" style="margin-top:0">Choose what she takes now. Active medicines go to the Emergency Card and its QR code. Every medicine stays in the prescription list.</p>`
+ +(_ml.length?`<div class="bar"><button class="btn-3d btn-white" onclick="medAll(1)">All active</button><button class="btn-3d btn-white" onclick="medAll(0)">All inactive</button></div>`+_ml.map((m,i)=>`<div class="dc"><b>${esc(m.n)}</b>${m.set?'':' <span class="badge">not chosen</span>'}<div class="kv">${kv('Formula',m.f)}${kv('Dose',m.d)}${kv('Used for',m.u)}${kv('Prescribed',fd(m.date)+(m.hd?' · '+m.hd:''))}</div><div class="bar"><button class="btn-3d ${m.act?'btn-teal':'btn-white'}" onclick="medSet(${i},1)">${m.act?'✔ ':''}Active</button><button class="btn-3d ${m.act?'btn-white':'btn-red'}" onclick="medSet(${i},0)">${m.act?'':'✔ '}Inactive</button></div></div>`).join(''):'<p class="mu">No medicines read yet. Upload a prescription here, or use “Capture headings from all reports” in Analysis.</p>')}
+function upMeds(){upClose();navigateTo('records');openCat('rx');setTimeout(()=>{const e=$('#medSel');if(e)e.scrollIntoView({block:'start'})},80)}
 
 const D=[
 {sp:'endo',n:"Prof. Dr. Jaida Manzoor",r:"Paediatric Endocrinologist · FCPS (Paediatric Endocrinology)",h:"Hameed Latif Hospital and DHA Medical Centre",a:"14 Abubakar Block, Garden Town · W Block, Phase 3, DHA",f:"Rs 2,500–3,500 (sites differ); video Rs 4,000",t:"042-32500988",m:"Booking line for DHA Medical Centre. Video consultation also offered."},
@@ -1688,7 +1708,7 @@ function upRender(){const P=$('#upPanel');if(!P)return;if(!upItems.length){P.sty
  const last=[...upItems].reverse().find(i=>i.st==='ok');
  P.innerHTML='<div class="upt">'+esc(title)+'</div><div class="upb"><i style="width:'+(upRun?Math.max(pct,4):pct)+'%"></i></div><div class="upl">'+upItems.map(i=>'<div class="upr '+(i.st==='err'?'err':'')+'">'+IC[i.st]+' '+esc(i.name)+'<small>'+esc(i.st==='ai'||i.st==='save'?TX[i.st]+' ⏱ '+upMS(Date.now()-(i.t0||Date.now())):(TX[i.st]||i.msg))+'</small></div>').join('')+'</div>'
  +(!upRun&&ok?'<div class="mu" style="margin-top:6px">'+esc(upVer||'')+' Available now in All files, Analysis and the Emergency Card.</div>':'')
- +(upRun?'<div class="mu" style="margin-top:6px">Keep the app open until this finishes.</div>':'<div class="upa">'+(er?'<button class="btn-3d btn-teal" style="padding:6px 12px" onclick="upRetry()">Retry failed</button>':'')+(last?'<button class="btn-3d btn-white" style="padding:6px 12px" onclick="upGo(\''+last.sec+'\')">Open folder</button>':'')+'<button class="btn-3d btn-white" style="padding:6px 12px" onclick="upClose()">Close</button></div>');
+ +(upRun?'<div class="mu" style="margin-top:6px">Keep the app open until this finishes.</div>':'<div class="upa">'+(er?'<button class="btn-3d btn-teal" style="padding:6px 12px" onclick="upRetry()">Retry failed</button>':'')+(upItems.some(i=>i.st==='ok'&&i.sec==='rx')?'<button class="btn-3d btn-teal" style="padding:6px 12px" onclick="upMeds()">💊 Select active medicines'+(()=>{const n=medList().filter(m=>!m.set).length;return n?' ('+n+')':''})()+'</button>':'')+(last?'<button class="btn-3d btn-white" style="padding:6px 12px" onclick="upGo(\''+last.sec+'\')">Open folder</button>':'')+'<button class="btn-3d btn-white" style="padding:6px 12px" onclick="upClose()">Close</button></div>');
  P.style.display='block'}
 function upClose(){if(!upRun){upItems=[];upVer='';upRender()}}
 function upRetry(){upItems.forEach(i=>{if(i.st==='err')i.st='wait'});upRunner()}
@@ -1743,21 +1763,21 @@ function renderLive(){
  const LB={mri:['Scan Date','Study'],ct:['Scan Date','CT Study'],eye:['Date','Modality / report'],eeg:['Date','Modality / report']};
  LIVE.forEach(([k,n])=>{const e=$('#live-'+k);if(!e)return;const L=R.filter(r=>sc(r)===k).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   e.innerHTML=liveH('From your uploaded '+n+' reports (date-wise)',L.length)+(L.length?'<div class="table-wrap"><table><thead><tr><th>'+LB[k][0]+'</th><th>'+LB[k][1]+'</th><th>Key measurements &amp; findings</th><th>Clinical interpretation</th><th>Country</th><th></th></tr></thead><tbody>'+L.map(r=>{const x=X(r),fnd=[x.k?'<b>'+esc(x.k)+'</b>':'',x.f?esc(x.f):''].filter(Boolean).join('<br>')||(x.i?'':(txt(r)?esc(txt(r).slice(0,300)):'<span class="mu">Not read yet – tap “Capture headings from all reports”.</span>'));return '<tr><td style="white-space:nowrap">'+fd(r.date)+'</td><td><b>'+esc(x.h||x.s||dispTitle(r))+'</b>'+(x.hp?'<div class="mu">'+esc(x.hp)+'</div>':'')+(x.h&&x.s&&x.s!==x.h?'<div class="mu">'+esc(x.s)+'</div>':'')+'</td><td>'+(fnd||'—')+'</td><td>'+(x.i?esc(x.i):'—')+'</td><td>'+esc(cn(r)||'—')+'</td><td><a class="doc-link" onclick="openRec(\''+esc(r.id)+'\')">Open</a></td></tr>'}).join('')+'</tbody></table></div>':'<p class="mu">No '+n+' report uploaded yet. Upload it in Medical Records → '+n+'; it appears here automatically.</p>');});
- const m=$('#live-meds');if(!m)return;const RX=R.filter(r=>sc(r)==='rx').sort(byDate),top=RX[0],act=new Set(((top&&X(top).m)||[]).map(i=>i.n.toLowerCase())),seen=new Map();
+ const m=$('#live-meds');if(!m)return;const RX=R.filter(r=>sc(r)==='rx').sort(byDate),top=RX[0],act=new Set(medList().filter(i=>i.act).map(i=>i.k)),seen=new Map();
  RX.forEach(r=>{(X(r).m||[]).forEach(i=>{const k=i.n.toLowerCase();if(!seen.has(k))seen.set(k,{...i,date:r.date,id:r.id,hd:dispTitle(r)})})});
  const lnk=(id,t)=>'<a class="doc-link" onclick="openRec(\''+esc(id)+'\')">'+t+'</a>';
  const RXs=[...RX].reverse();
  m.innerHTML=liveH('Uploaded prescriptions (date-wise)',RX.length)+'<div class="table-wrap"><table><thead><tr><th>Date</th><th>Prescription</th><th>Medicines in it</th><th>Country</th><th></th></tr></thead><tbody>'+(RXs.length?RXs.map(r=>{const x=X(r),ms=(x.m||[]).map(i=>esc([i.n,i.d].filter(Boolean).join(' – '))).join('<br>');return '<tr><td style="white-space:nowrap">'+fd(r.date)+'</td><td><b>'+esc(x.h||dispTitle(r))+'</b>'+(x.hp?'<div class="mu">'+esc(x.hp)+'</div>':'')+'</td><td>'+(ms||'<span class="mu">Not read yet – tap “Capture headings from all reports”.</span>')+'</td><td>'+esc(cn(r)||'—')+'</td><td>'+lnk(r.id,'Open')+'</td></tr>'}).join(''):'<tr><td colspan="5" class="mu">No prescription uploaded yet. Upload it in Medical Records → Prescription.</td></tr>')+'</tbody></table></div>'
- +'<h3 style="color:#15803d">💊 All medicines from your prescriptions <span class="badge">'+seen.size+'</span></h3><div class="table-wrap"><table><thead><tr><th>Medicine</th><th>Formula</th><th>Dosage</th><th>Status</th><th>Used for</th><th>Last prescribed (report)</th></tr></thead><tbody>'+(seen.size?[...seen.values()].map(i=>'<tr><td><b>'+esc(i.n)+'</b></td><td>'+esc(i.f||'—')+'</td><td>'+esc(i.d||'—')+'</td><td>'+(act.has(i.n.toLowerCase())?'<b style="color:#15803d">Active</b>':'Inactive')+'</td><td>'+esc(i.u||'—')+'</td><td style="white-space:nowrap">'+lnk(i.id,fd(i.date))+'<div class="mu">'+esc(i.hd||'')+'</div></td></tr>').join(''):'<tr><td colspan="6" class="mu">No medicines read yet.</td></tr>')+'</tbody></table></div><p class="mu">Active = listed in the newest uploaded prescription. Read by AI – always check the original paper.</p>'}
+ +'<h3 style="color:#15803d">💊 All medicines from your prescriptions <span class="badge">'+seen.size+'</span></h3><div class="table-wrap"><table><thead><tr><th>Medicine</th><th>Formula</th><th>Dosage</th><th>Status</th><th>Used for</th><th>Last prescribed (report)</th></tr></thead><tbody>'+(seen.size?[...seen.values()].map(i=>'<tr><td><b>'+esc(i.n)+'</b></td><td>'+esc(i.f||'—')+'</td><td>'+esc(i.d||'—')+'</td><td>'+(act.has(mk(i.n))?'<b style="color:#15803d">Active</b>':'Inactive')+'</td><td>'+esc(i.u||'—')+'</td><td style="white-space:nowrap">'+lnk(i.id,fd(i.date))+'<div class="mu">'+esc(i.hd||'')+'</div></td></tr>').join(''):'<tr><td colspan="6" class="mu">No medicines read yet.</td></tr>')+'</tbody></table></div><p class="mu">Active / Inactive is chosen in Reports &amp; Meds → Prescription. Read by AI – always check the original paper.</p>'}
 
 /* Emergency Card follows the newest reports (manual edits win) */
 const CF=[['blood','Blood group','b'],['weight','Weight (kg)','w'],['allergies','Allergies','a'],['hid','Hospital ID','m'],['dx','Diagnosis','d']];let cardSrc={};
 function cardFromRecs(){const L=[...R].sort(byDate);let ch=false;cardSrc={};
  CF.forEach(([f,,k])=>{const r=L.find(q=>{const e=X(q).e;return e&&e[k]}),v=(card.man&&card.man[f])||(r?X(r).e[k]:'');if(r)cardSrc[f]=r.date;if(v&&card[f]!==v){card[f]=v;ch=true}});
  if(ch){snap();if(cfg.url&&cfg.pin&&sync.s==='ok')pc()}return ch}
-function renderSosLive(){const e=$('#sosLive');if(!e)return;const rx=R.filter(r=>sc(r)==='rx').sort(byDate)[0],ms=rx?(X(rx).m||[]):[];
+function renderSosLive(){const e=$('#sosLive');if(!e)return;const ms=medList().filter(m=>m.act);
  e.innerHTML=CF.map(([f,l])=>{const v=card[f],m=card.man&&card.man[f];return '<div class="lrow"><b>'+esc(l)+':</b> '+(v?esc(v):'<span class="mu">not in reports yet</span>')+(m?' <span class="mu">(edited by you)</span>':cardSrc[f]?' <span class="mu">· report '+esc(fd(cardSrc[f]))+'</span>':'')+' <a class="doc-link" onclick="editCardField(\''+f+'\')">✎</a></div>'}).join('')
- +(ms.length?'<div class="lrow"><b>Latest prescription ('+esc(fd(rx.date))+'):</b><br>'+ms.map(i=>'• '+esc([i.n,i.d].filter(Boolean).join(' – '))).join('<br>')+'</div>':'')
+ +'<div class="lrow"><b>Current medicines:</b> <a class="doc-link" onclick="closeSOS();navigateTo(\'records\');openCat(\'rx\')">✎ choose</a>'+(ms.length?'<br>'+ms.map(i=>'• '+esc([i.n,i.d].filter(Boolean).join(' – '))).join('<br>'):' <span class="mu">none chosen yet</span>')+'</div>'
  +'<div class="lrow"><button class="btn-3d btn-white" style="padding:5px 10px;font-size:.8rem" onclick="cardUpdateBtn()">🔄 Update from reports</button></div>'}
 function editCardField(f){const c=CF.find(q=>q[0]===f),v=prompt(c[1]+' (leave empty to follow the reports again)',card[f]||'');if(v===null)return;card.man=card.man||{};const t=v.trim();if(t)card.man[f]=t;else{delete card.man[f];card[f]=''}cardFromRecs();snap();pc();renderSosLive();fillSosQr()}
 function cardUpdateBtn(){cardFromRecs();renderSosLive();fillSosQr();toast('Emergency card checked against '+R.length+' reports')}
