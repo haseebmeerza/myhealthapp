@@ -563,13 +563,25 @@
   .btn-3d { transition: transform .12s ease-out, background-color .1s, filter .1s !important; }
   .btn-3d:active { transform: scale(1.03) !important; filter: brightness(0.94); }
 
-  /* ===== v3.9 footer: dark green bar, white bold labels, clear active tab ===== */
-  .bottom-nav { background: #14532d !important; border-top: 2px solid #0b3a1e !important; box-shadow: 0 -2px 8px rgba(0,0,0,0.25) !important; padding-top: 6px !important; }
-  .bottom-nav button { color: #ffffff !important; font-size: 0.78rem !important; font-weight: 800 !important; letter-spacing: 0.2px; min-height: 54px; border-radius: 10px !important; text-shadow: 0 1px 1px rgba(0,0,0,0.35); }
-  .bottom-nav button .i { font-size: 1.45rem !important; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.4)); }
-  .bottom-nav button.on { background: #ffffff !important; color: #14532d !important; text-shadow: none; box-shadow: 0 2px 5px rgba(0,0,0,0.35) !important; font-weight: 900 !important; }
-  .bottom-nav button:active { background: rgba(255,255,255,0.25) !important; }
-  .bottom-nav button.on:active { background: #e3f4e8 !important; }
+  /* ===== v4.0 footer: coloured rounded buttons, white bold labels, all the same size and in one straight line ===== */
+  .bottom-nav { background: #eef1f5 !important; border-top: 1px solid #d3dae3 !important; box-shadow: 0 -2px 8px rgba(15,23,42,0.10) !important;
+    display: flex !important; align-items: stretch !important; justify-content: space-between !important; gap: 6px !important;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px)) !important; left: 0 !important; right: 0 !important; bottom: 0 !important; }
+  .bottom-nav button { flex: 1 1 0 !important; min-width: 0 !important; height: 60px !important; margin: 0 !important; padding: 4px 1px !important;
+    display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 3px !important;
+    border: 0 !important; border-radius: 12px !important; color: #fff !important; font-size: 0.66rem !important; font-weight: 800 !important; letter-spacing: 0 !important;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5); box-shadow: 0 3px 6px rgba(15,23,42,0.25) !important;
+    transform: none !important; animation: none !important; transition: filter .12s !important; }
+  .bottom-nav button .i { font-size: 1.45rem !important; line-height: 1 !important; text-shadow: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.35)); }
+  .bottom-nav button:nth-child(1) { background: #b91c1c !important; }
+  .bottom-nav button:nth-child(2) { background: #3b8556 !important; }
+  .bottom-nav button:nth-child(3) { background: #b0563a !important; }
+  .bottom-nav button:nth-child(4) { background: #4361c2 !important; }
+  .bottom-nav button:nth-child(5) { background: #8240b5 !important; }
+  .bottom-nav button:nth-child(6) { background: #0e7490 !important; }
+  /* current tab: yellow edge at the bottom, same size and position as the others (not lifted) */
+  .bottom-nav button.on { border-radius: 12px !important; transform: none !important; box-shadow: inset 0 -6px 0 #facc15, 0 3px 6px rgba(15,23,42,0.25) !important; font-weight: 900 !important; }
+  .bottom-nav button:active { filter: brightness(0.88); transform: none !important; }
 </style>
 </head>
 <body>
