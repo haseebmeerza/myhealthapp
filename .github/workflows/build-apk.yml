@@ -32,6 +32,53 @@ jobs:
           sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application#' $M
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
           for d in icons/*; do cp "$d"/*.png "android/app/src/main/res/$(basename "$d")/"; done
+      - name: Phone back button is handled by the app itself (one screen back, closes only from Home on a second press)
+        working-directory: apk
+        run: |
+          F=$(find android/app/src/main/java -name MainActivity.java | head -n 1)
+          echo "Patching $F"
+          grep -m1 '^package' "$F" > MainActivity.new
+          cat >> MainActivity.new <<'JAVA'
+
+          import android.os.Bundle;
+          import android.webkit.WebView;
+          import androidx.activity.OnBackPressedCallback;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+                      @Override
+                      public void handleOnBackPressed() {
+                          final WebView wv = (getBridge() != null) ? getBridge().getWebView() : null;
+                          if (wv == null) {
+                              finish();
+                              return;
+                          }
+                          wv.evaluateJavascript("(function(){try{return window.__appBack?window.__appBack('native'):'none'}catch(e){return 'none'}})()", value -> {
+                              String v = (value == null) ? "" : value.replace("\"", "");
+                              if (v.equals("handled")) {
+                                  return;
+                              }
+                              if (v.equals("exit")) {
+                                  finish();
+                                  return;
+                              }
+                              if (wv.canGoBack()) {
+                                  wv.goBack();
+                              } else {
+                                  finish();
+                              }
+                          });
+                      }
+                  });
+              }
+          }
+          JAVA
+          mv MainActivity.new "$F"
+          cat "$F"
       - name: Same signing key every time (a new APK installs over the old one and keeps its data) and a rising version number
         working-directory: apk
         run: |
