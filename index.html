@@ -638,6 +638,20 @@
   th, td { border-right: 1px solid #8fa596 !important; border-bottom: 1px solid #8fa596 !important; }
   .table-wrap thead th { position: sticky; top: 0; z-index: 2; }
   .table-wrap thead th:first-child { z-index: 3; }
+  /* ===== v4.6 analysis popup: full screen, landscape (turned by CSS when the phone is held upright) ===== */
+  #anFull { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; width: 100dvw; height: 100dvh; z-index: 800; background: #e2ebe4; flex-direction: column; }
+  #anFull.open { display: flex; }
+  #anFull.rot { width: 100vh; height: 100vw; width: 100dvh; height: 100dvw; transform-origin: top left; transform: rotate(90deg) translateY(-100%); }
+  #anFull.rot2 { width: 100vh; height: 100vw; width: 100dvh; height: 100dvw; transform-origin: top left; transform: rotate(-90deg) translateX(-100%); }
+  .anf-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; background: #14532d; color: #fff; }
+  .anf-bar b { font-size: 0.95rem; font-weight: 800; }
+  .anf-bar span { display: flex; gap: 6px; }
+  .anf-bar .btn-3d { padding: 6px 12px; min-height: 36px; font-size: 0.82rem; }
+  .anf-body { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; padding: 8px 10px 14px; }
+  .anf-body .table-wrap { max-height: none !important; overflow: visible !important; }
+  .anf-body table { font-size: 0.95rem; }
+  .anf-body th, .anf-body td { min-width: 84px; max-width: 460px; }
+  .anf-body .bar, .anf-body .btn-3d { display: none; }
 </style>
 <script>window.__errs=[];window.addEventListener('error',function(e){__errs.push(String(e.message||'')+' @'+(e.lineno||''))});</script>
 </head>
@@ -991,6 +1005,7 @@
 
       <div class="bar" style="margin-top:0">
         <button class="btn-3d btn-white span2" onclick="upReread()">🔄 Capture headings from all reports (AI)</button>
+        <button class="btn-3d btn-teal span2" onclick="openAnFull()">⛶ Open this analysis full screen (landscape)</button>
         <button class="btn-3d btn-gold span2" onclick="aiExplain()">🤖 Explain this table with Gemini</button>
       </div>
       <div class="ai-out" id="aiOut"></div>
@@ -1416,6 +1431,10 @@
   </div>
 </div>
 
+<div id="anFull" aria-hidden="true">
+  <div class="anf-bar"><b id="anfTitle">Analysis</b><span><button class="btn-3d btn-white" onclick="anfFlip()">🔄 Turn</button><button class="btn-3d btn-red" onclick="closeAnFull()">✕ Close</button></span></div>
+  <div class="anf-body" id="anfBody"></div>
+</div>
 <div id="toast"></div>
 <div id="upPanel" role="status" aria-live="polite"></div>
 
@@ -1481,6 +1500,8 @@
     });
     btnEl.classList.remove('btn-white');
     btnEl.classList.add('btn-teal', 'active-tab');
+    anCur = type;
+    openAnFull(type);
   }
 
 
@@ -1904,7 +1925,7 @@ document.addEventListener('visibilitychange',async()=>{if(document.visibilitySta
 /* ===== v3.6: phone back button = one screen back. The app closes only from Home (press back twice) ===== */
 var histDepth=0,navIgnore=0,atBase=false,baseT=null,navReady=false,guarded=false,capOn=false,lastBack=0;
 function menuOpen(){const p=document.getElementById('menuPanel');return !!(p&&p.classList.contains('open'))}
-function navLayers(){let n=0;['sosModal','docModal','recModal'].forEach(i=>{const e=document.getElementById(i);if(e&&e.classList.contains('open'))n++});if(menuOpen())n++;if(navHistory[navIndex]==='records'&&(upCat||allView))n++;return n+Math.max(0,navIndex)}
+function navLayers(){let n=0;['sosModal','docModal','recModal','anFull'].forEach(i=>{const e=document.getElementById(i);if(e&&e.classList.contains('open'))n++});if(menuOpen())n++;if(navHistory[navIndex]==='records'&&(upCat||allView))n++;return n+Math.max(0,navIndex)}
 function syncHist(){if(!navReady)return;
  if(!guarded){guarded=true;history.pushState({g:1},'')}
  if(atBase){history.pushState({g:1},'');atBase=false;clearTimeout(baseT)}
@@ -1912,8 +1933,8 @@ function syncHist(){if(!navReady)return;
  if(t>histDepth){for(let i=histDepth;i<t;i++)history.pushState({d:i+1},'');histDepth=t}
  else if(t<histDepth){navIgnore++;history.go(-(histDepth-t));histDepth=t}}
 function navBack(){if(menuOpen()){closeMenu();return}
- const m=['recModal','docModal','sosModal'].find(i=>document.getElementById(i).classList.contains('open'));
- if(m){({recModal:closeRec,docModal:closeDoc,sosModal:closeSOS})[m]();return}
+ const m=['recModal','docModal','sosModal','anFull'].find(i=>document.getElementById(i).classList.contains('open'));
+ if(m){({recModal:closeRec,docModal:closeDoc,sosModal:closeSOS,anFull:closeAnFull})[m]();return}
  if(navHistory[navIndex]==='records'&&(upCat||allView)){closeCat();return}
  if(navIndex>0)goBack()}
 addEventListener('popstate',()=>{if(!navReady)return;if(navIgnore>0){navIgnore--;return}
@@ -1922,8 +1943,18 @@ addEventListener('popstate',()=>{if(!navReady)return;if(navIgnore>0){navIgnore--
 /* Phone back button, two layers that never fight each other:
    1) Browser history (always on): if the app does nothing special, Android walks back through the history entries pushed above.
    2) Android plugin listener (when found): handles the press itself, then syncHist() tidies the history entries. */
-var backMode='browser history',APPV='v4.5',APPD='09-Dec-2026'; /* BUMP APPV + APPD ON EVERY CHANGE */
+var backMode='browser history',APPV='v4.6',APPD='09-Dec-2026'; /* BUMP APPV + APPD ON EVERY CHANGE */
 function histInit(){try{history.replaceState({b:1},'');navReady=true;document.addEventListener('click',()=>{if(navReady&&!guarded){guarded=true;history.pushState({g:1},'')}},true)}catch(e){}}
+/* ===== Analysis full-screen popup, landscape ===== */
+var anCur='mri',anFlipped=false;
+function anTitle(t){const b=document.querySelector('.analysis-selector button[onclick*="\''+t+'\'"]');return b?b.textContent.replace(/\s+/g,' ').trim():'Analysis'}
+function openAnFull(t){t=t||anCur;const p=document.getElementById('panel-'+t);if(!p)return;anCur=t;const c=p.cloneNode(true);c.removeAttribute('id');c.className='anf-inner';c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+ document.getElementById('anfTitle').textContent=anTitle(t);const bd=document.getElementById('anfBody');bd.innerHTML='';bd.appendChild(c);bd.scrollTop=0;bd.scrollLeft=0;
+ document.getElementById('anFull').classList.add('open');try{const o=screen.orientation;if(o&&o.lock)o.lock('landscape').catch(()=>{})}catch(e){}anFit();setTimeout(anFit,300);syncHist()}
+function anFit(){const f=document.getElementById('anFull');if(!f||!f.classList.contains('open'))return;const land=innerWidth>innerHeight;f.classList.toggle('rot',!land&&!anFlipped);f.classList.toggle('rot2',!land&&anFlipped)}
+function anfFlip(){anFlipped=!anFlipped;anFit()}
+function closeAnFull(){const f=document.getElementById('anFull');if(!f||!f.classList.contains('open'))return;f.classList.remove('open','rot','rot2');document.getElementById('anfBody').innerHTML='';try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}syncHist()}
+addEventListener('resize',anFit);addEventListener('orientationchange',()=>setTimeout(anFit,200));
 function exitApp(){try{const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A&&A.exitApp){A.exitApp();return}}catch(e){}try{navigator.app&&navigator.app.exitApp&&navigator.app.exitApp()}catch(e){}}
 /* The Android app asks this on every back press: 'handled' = I went back / showed the hint, 'exit' = close the app (second press on Home) */
 window.__appBack=function(src){if(src==='native')backMode='native hook';if(navLayers()>0){navBack();return 'handled'}if(Date.now()-lastBack<2200)return 'exit';lastBack=Date.now();toast('Press back again to exit');return 'handled'};
