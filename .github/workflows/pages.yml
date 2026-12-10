@@ -22,6 +22,7 @@ jobs:
         run: |
           mkdir _site
           cp index.html sw.js manifest.json icon-192.png icon-512.png icon-maskable-512.png _site/
+          cp -r css js _site/ 2>/dev/null || true
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
