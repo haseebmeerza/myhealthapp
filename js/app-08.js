@@ -57,6 +57,19 @@ function arRender(){
  /* open the tab = draw the table */
  const rs=window.renderSection;if(typeof rs==='function')window.renderSection=function(id){const v=rs.apply(this,arguments);if(id==='allrec'){try{arRender()}catch(e){console.error(e)}}return v};
 })();
+/* ---- Analysis tab: one dropdown instead of a crowd of buttons (the old buttons stay hidden and keep working underneath) ---- */
+(function anDrop(){
+ const box=document.querySelector('.analysis-selector');if(!box||document.getElementById('anSel'))return;
+ const items=[...box.querySelectorAll('button')].map(b=>{const m=/switchAnalysis\('([^']+)'/.exec(b.getAttribute('onclick')||'');return m?{t:m[1],l:b.textContent.replace(/\s+/g,' ').trim(),b}:null}).filter(Boolean);
+ if(!items.length)return;
+ const sel=document.createElement('select');sel.id='anSel';sel.setAttribute('aria-label','Choose analysis');
+ sel.style.cssText='width:100%;padding:12px 14px;margin:0 0 14px;font-size:1rem;font-weight:600;color:#14532d;background:#fff;border:2px solid #3b8556;border-radius:10px;box-sizing:border-box';
+ sel.innerHTML=items.map(i=>'<option value="'+esc(i.t)+'">'+esc(i.l)+'</option>').join('');
+ sel.onchange=()=>{const i=items.find(x=>x.t===sel.value);if(i)switchAnalysis(i.t,i.b)};
+ box.parentNode.insertBefore(sel,box);box.style.display='none';
+ const sw=window.switchAnalysis;if(typeof sw==='function')window.switchAnalysis=function(t,b){const v=sw.apply(this,arguments);sel.value=t;return v};
+ try{sel.value=anCur}catch(e){}
+})();
 /* refresh this table whenever records are loaded, saved or deleted */
 (function(){const o=window.renderUploads;if(typeof o==='function')window.renderUploads=function(){const v=o.apply(this,arguments);try{arRender()}catch(e){console.error(e)}return v}})();
 try{arRender()}catch(e){}
