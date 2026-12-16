@@ -8,7 +8,7 @@ const AR_KW=[['xr',/x-?ray|radiograph|bone age/i],['us',/ultrasound|sonograph/i]
 const arPretty=k=>String(k).replace(/[_-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
 const arSlug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
 let arAuto={};
-const SELCSS='width:100%;padding:12px 14px;margin:0 0 10px;font-size:1rem;font-weight:600;color:#14532d;background:#fff;border:2px solid #3b8556;border-radius:10px;box-sizing:border-box';
+const SELCSS='width:100%;padding:8px 10px;margin:0 0 8px;font-size:.92rem;font-weight:600;color:#2f4a3a;background:#f2f6ee;border:1px solid #a9bcaa;border-radius:10px;box-sizing:border-box';
 function arType(r){
  const s=String(r.sec||'');
  /* a brand-new section name that the app does not know yet gets its own button */
@@ -32,28 +32,42 @@ function arRender(){
  order.push('oth');
  if(arF!=='all'&&!order.includes(arF))arF='all';
  const opt=(k,t)=>`<option value="${esc(k)}"${arF===k?' selected':''}>${t}</option>`;
- $('#arChips').innerHTML='<select id="arSel" aria-label="Choose record type" onchange="arSet(this.value)" style="'+SELCSS+'">'+opt('all','🗂️ All records ('+R.length+')')+order.map(k=>opt(k,arIcon(k)+' '+esc(arLabel(k))+' ('+(cnts[k]||0)+')')).join('')+'</select>';
+ $('#arChips').innerHTML='<select id="arSel" aria-label="Choose record type" onchange="arSet(this.value)" style="'+SELCSS+';margin:0">'+opt('all','🗂️ All records ('+R.length+')')+order.map(k=>opt(k,arIcon(k)+' '+esc(arLabel(k))+' ('+(cnts[k]||0)+')')).join('')+'</select>';
  const q=(arQ||'').trim();
  const L=T.filter(([r,k])=>(arF==='all'||k===arF)&&(!q||match(r,q))).map(a=>a[0]).sort(byDate);
  $('#arBadge').textContent=L.length+' of '+R.length;
  box.innerHTML=L.length?`<table><thead><tr><th>#</th><th>Date</th><th>Report</th><th>Type</th><th>Country</th><th></th></tr></thead><tbody>${L.map((r,i)=>{const x=X(r),k=arType(r);return `<tr><td>${i+1}</td><td style="white-space:nowrap">${fd(r.date)}${dTrust(r)?'':'<div class="mu" style="color:#b45309">date not confirmed</div>'}</td><td><strong>${esc(dispTitle(r))}</strong>${x.hp?`<div class="mu">${esc(x.hp)}</div>`:''}</td><td style="white-space:nowrap">${arIcon(k)} ${esc(arLabel(k))}</td><td>${esc(cn(r)||'-')}</td><td><a class="doc-link" onclick="openRec('${esc(r.id)}')">Open</a></td></tr>`}).join('')}</tbody></table>`:`<p class="mu">${R.length?'No record here yet. New files you scan or upload appear by themselves.':(cfg.url&&cfg.pin?'No records yet. Scan or upload the first report in Reports & Meds.':'Connect online storage in Settings first.')}</p>`;
 }
 
+const SOFTCSS=`:root{--bg:#dbe6d8;--card:#eaf1e5;--border:#b8cab8}
+body{background:#dbe6d8 !important}
+.card{background:#eaf1e5 !important;border-color:#a9bfa9 !important;box-shadow:0 1px 3px rgba(11,26,18,.08) !important;padding:12px !important}
+.card h2{margin:0 0 8px !important;padding-bottom:6px !important;font-size:1.1rem !important}
+.btn-white,.dc{background:#eef4e9 !important}
+input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),select,textarea{background:#f2f6ee !important;border:1px solid #a9bcaa !important;font-weight:500 !important}
+input:focus,select:focus,textarea:focus{outline:0 !important;border-color:#6f9a7d !important;box-shadow:0 0 0 2px rgba(111,154,125,.3) !important}
+#arQ{padding:8px 10px !important;font-size:.9rem !important;font-weight:500 !important;width:auto !important}
+#menuPanel,.nav-bar{background:#e4ede0 !important}
+#menuPanel button{font-weight:700 !important}
+#menuPanel button.on{background:#c9ddcc !important;color:#14532d !important}
+.bar{margin:6px 0 !important;gap:8px !important}
+.bar:not(.chips):not(#upChips),.analysis-selector{display:flex !important;flex-wrap:wrap !important;gap:8px !important}
+.bar:not(.chips) .btn-3d,.btn-3d.span2{width:auto !important;flex:0 0 auto !important;padding:7px 12px !important;min-height:36px !important;font-size:.85rem !important}
+.isec{margin:8px 0 2px !important}`;
 /* ---- build the tab itself (kept here so index.html stays untouched): page, menu item, top tab, bottom tab, colours ---- */
 (function arBuild(){
  if(document.getElementById('allrec'))return;
  const sec=document.createElement('section');sec.id='allrec';sec.className='page-section';
  sec.innerHTML='<div class="card"><h2>All Records <span class="badge" id="arBadge">0 of 0</span></h2>'
-  +'<p class="mu" style="margin-top:0">Every report in one table. Pick a type from the list, or search any word. Tap Open to view the file.</p>'
-  +'<input type="search" id="arQ" placeholder="🔍 Search test, medicine, hospital, date…" oninput="arQ=this.value;arRender()" autocomplete="off">'
-  +'<div class="bar chips" id="arChips"></div><div class="table-wrap" id="arTable"></div></div>';
+  +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><input type="search" id="arQ" placeholder="🔍 Search" oninput="arQ=this.value;arRender()" autocomplete="off" style="flex:2 1 130px;margin:0">'
+  +'<div class="bar chips" id="arChips" style="flex:1 1 150px;margin:0 !important"></div></div><div class="table-wrap" id="arTable"></div></div>';
  const an=document.getElementById('analysis');if(an&&an.parentNode)an.parentNode.insertBefore(sec,an);else document.querySelector('.container').appendChild(sec);
  const put=(sel,html)=>{const ref=document.querySelector(sel);if(!ref)return;const t=document.createElement('template');t.innerHTML=html.trim();ref.parentNode.insertBefore(t.content.firstChild,ref)};
  put('#menuPanel button[data-m="analysis"]','<button data-m="allrec" onclick="menuGo(\'allrec\')">🗂️ All Records</button>');
  put('.nav-tabs button[data-target="analysis"]','<button class="btn-3d btn-white" data-target="allrec" onclick="navigateTo(\'allrec\')">🗂️ All Records</button>');
  put('.bottom-nav button[data-target="analysis"]','<button data-target="allrec" onclick="navigateTo(\'allrec\')"><span class="i">🗂️</span>Table</button>');
  const st=document.createElement('style');st.id='arCss';
- st.textContent='.bottom-nav button:nth-child(1){background:#b45309 !important}.bottom-nav button:nth-child(2),.bottom-nav button:nth-child(4){background:#475569 !important}.bottom-nav button:nth-child(3){background:#b91c1c !important}.bottom-nav button:nth-child(5){background:#0e7490 !important}.bottom-nav button{font-size:.7rem !important}.bottom-nav button:disabled{opacity:.35}#menuBtn{display:none !important}#updBar{display:none;position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:95;background:#fef3c7;color:#78350f;border:2px solid #d97706;border-radius:12px;padding:10px 12px;font-size:.9rem;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.25);align-items:center;gap:10px;justify-content:space-between}#updBar.show{display:flex}#updBar button{flex:none;padding:8px 12px;font-size:.85rem}#mfab{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;z-index:100000;min-height:44px;min-width:44px;font-size:1.3rem;border-radius:12px}#mfab.show{display:block}';
+ st.textContent=SOFTCSS+'.bottom-nav button:nth-child(1){background:#b45309 !important}.bottom-nav button:nth-child(2),.bottom-nav button:nth-child(4){background:#475569 !important}.bottom-nav button:nth-child(3){background:#b91c1c !important}.bottom-nav button:nth-child(5){background:#0e7490 !important}.bottom-nav button{font-size:.7rem !important}.bottom-nav button:disabled{opacity:.35}#menuBtn{display:none !important}#updBar{display:none;position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:95;background:#fef3c7;color:#78350f;border:2px solid #d97706;border-radius:12px;padding:10px 12px;font-size:.9rem;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.25);align-items:center;gap:10px;justify-content:space-between}#updBar.show{display:flex}#updBar button{flex:none;padding:8px 12px;font-size:.85rem}#mfab{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;z-index:100000;min-height:44px;min-width:44px;font-size:1.3rem;border-radius:12px}#mfab.show{display:block}';
  document.head.appendChild(st);
  /* bottom bar: All Records, Previous, Home (centre), Next, Menu (every other page is in the menu) */
  const nav=document.querySelector('.bottom-nav');
@@ -69,6 +83,7 @@ function arRender(){
  const rs=window.renderSection;if(typeof rs==='function')window.renderSection=function(id){const v=rs.apply(this,arguments);bnState();if(id==='allrec'){try{arRender()}catch(e){console.error(e)}}return v};
  const sh=window.syncHist;if(typeof sh==='function')window.syncHist=function(){const v=sh.apply(this,arguments);mfShow();return v};
  const oa=document.querySelector('button[onclick="openAll()"]');if(oa)oa.style.display='none';
+ document.querySelectorAll('#recHome p.mu').forEach(p=>{if(/Gemini sorts it/.test(p.textContent))p.style.display='none'});
  bnState();
 })();
 function goNext(){if(navIndex<navHistory.length-1){navIndex++;renderSection(navHistory[navIndex])}}
