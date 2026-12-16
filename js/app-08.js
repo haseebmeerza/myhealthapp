@@ -53,7 +53,7 @@ function arRender(){
  put('.nav-tabs button[data-target="analysis"]','<button class="btn-3d btn-white" data-target="allrec" onclick="navigateTo(\'allrec\')">🗂️ All Records</button>');
  put('.bottom-nav button[data-target="analysis"]','<button data-target="allrec" onclick="navigateTo(\'allrec\')"><span class="i">🗂️</span>Table</button>');
  const st=document.createElement('style');st.id='arCss';
- st.textContent='.bottom-nav button:nth-child(1){background:#b45309 !important}.bottom-nav button:nth-child(2),.bottom-nav button:nth-child(4){background:#475569 !important}.bottom-nav button:nth-child(3){background:#b91c1c !important}.bottom-nav button:nth-child(5){background:#0e7490 !important}.bottom-nav button{font-size:.7rem !important}.bottom-nav button:disabled{opacity:.35}#mfab{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;z-index:100000;min-height:44px;min-width:44px;font-size:1.3rem;border-radius:12px}#mfab.show{display:block}';
+ st.textContent='.bottom-nav button:nth-child(1){background:#b45309 !important}.bottom-nav button:nth-child(2),.bottom-nav button:nth-child(4){background:#475569 !important}.bottom-nav button:nth-child(3){background:#b91c1c !important}.bottom-nav button:nth-child(5){background:#0e7490 !important}.bottom-nav button{font-size:.7rem !important}.bottom-nav button:disabled{opacity:.35}#menuBtn{display:none !important}#updBar{display:none;position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:95;background:#fef3c7;color:#78350f;border:2px solid #d97706;border-radius:12px;padding:10px 12px;font-size:.9rem;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.25);align-items:center;gap:10px;justify-content:space-between}#updBar.show{display:flex}#updBar button{flex:none;padding:8px 12px;font-size:.85rem}#mfab{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;z-index:100000;min-height:44px;min-width:44px;font-size:1.3rem;border-radius:12px}#mfab.show{display:block}';
  document.head.appendChild(st);
  /* bottom bar: All Records, Previous, Home (centre), Next, Menu (every other page is in the menu) */
  const nav=document.querySelector('.bottom-nav');
@@ -107,6 +107,40 @@ function closeOverlays(){OVL.forEach(i=>{const e=document.getElementById(i);if(e
    sel.onchange=()=>{if(sel.value)openCat(sel.value)};box.innerHTML='';box.appendChild(sel)}}
  }catch(e){console.error(e)}return v};
  try{renderDoctors()}catch(e){}try{renderRecords()}catch(e){}
+})();
+/* ---- Updates: the app tells you when a new version or a new Android app file is ready ---- */
+const APK_URL='https://github.com/haseebmeerza/myhealthapp/releases/download/apk-latest/MyHealthApp.apk';
+const REL_API='https://api.github.com/repos/haseebmeerza/myhealthapp/releases/tags/apk-latest';
+var upd={web:'',have:0,latest:0,chk:0,done:false};
+function updCap(){try{const C=window.Capacitor;if(!C)return null;return (C.Plugins&&C.Plugins.App)||(typeof C.registerPlugin==='function'?C.registerPlugin('App'):null)}catch(e){return null}}
+async function updCheck(manual){
+ const T=Date.now();if(!manual&&T-upd.chk<600000)return;upd.chk=T;
+ try{const r=await fetch('js/app-07.js?t='+T,{cache:'no-store'});const m=/APPV='(v[^']+)'/.exec(await r.text());upd.web=(m&&m[1]!==APPV)?m[1]:'';upd.done=true}catch(e){}
+ try{const A=updCap();if(A&&typeof A.getInfo==='function'){const i=await A.getInfo();upd.have=parseInt(i.build,10)||0;const j=await (await fetch(REL_API)).json();const m=/Build (\d+)/.exec((j.body||'')+' '+(j.name||''));upd.latest=m?parseInt(m[1],10):0}}catch(e){}
+ updShow();
+ if(manual)toast(upd.web?'New version '+upd.web+' is ready':(upd.have&&upd.latest>upd.have)?'New Android app is ready to download':'You have the latest version');
+}
+async function updApply(){try{const rg=await navigator.serviceWorker.getRegistrations();await Promise.all(rg.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.reload()}
+const updApkNew=()=>upd.have>0&&upd.latest>upd.have;
+function updShow(){
+ const b=document.getElementById('updBar');
+ if(b){if(upd.web){b.innerHTML='<span>🔄 New version '+esc(upd.web)+' is ready</span><button class="btn-3d btn-teal" onclick="updApply()">Update now</button>';b.classList.add('show')}
+  else if(updApkNew()){b.innerHTML='<span>📲 New Android app is ready</span><a class="btn-3d btn-teal" style="padding:8px 12px;font-size:.85rem;text-decoration:none" href="'+APK_URL+'" target="_blank" rel="noopener">Download</a>';b.classList.add('show')}
+  else b.classList.remove('show')}
+ const x=document.getElementById('updBox');if(x)x.innerHTML=updBoxHtml();
+}
+function updBoxHtml(){
+ const kv=(k,v)=>'<div class="ikv"><span>'+k+'</span><b>'+v+'</b></div>';
+ let h=kv('This app',esc(APPV)+' · '+esc(APPD))+(upd.web?kv('Update','🔄 '+esc(upd.web)+' is ready')+'<div class="bar"><button class="btn-3d btn-teal span2" onclick="updApply()">🔄 Update now</button></div>':kv('Update',upd.done?'✅ You have the latest version':'Not checked yet'));
+ if(upd.have)h+=kv('Android app','build '+upd.have+(upd.latest?(updApkNew()?' · 📲 build '+upd.latest+' is ready':' · ✅ latest'):''));
+ if(updApkNew())h+='<div class="bar"><a class="btn-3d btn-teal span2" style="text-decoration:none;text-align:center" href="'+APK_URL+'" target="_blank" rel="noopener">⬇ Download the new Android app</a></div>';
+ return h;
+}
+(function updInit(){
+ const bar=document.createElement('div');bar.id='updBar';document.body.appendChild(bar);
+ const oi=window.infoHtml;if(typeof oi==='function')window.infoHtml=function(){return oi.apply(this,arguments).replace('<h2>ℹ️ App Info</h2>','<h2>ℹ️ App Info</h2><div class="isec">Updates</div><div id="updBox">'+updBoxHtml()+'</div><div class="bar"><button class="btn-3d btn-white span2" onclick="updCheck(true)">🔄 Check for updates</button><a class="btn-3d btn-white span2" style="text-decoration:none;text-align:center" href="'+APK_URL+'" target="_blank" rel="noopener">⬇ Download Android app (APK)</a></div>')};
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});
+ setTimeout(()=>updCheck(),4000);
 })();
 /* refresh this table whenever records are loaded, saved or deleted */
 (function(){const o=window.renderUploads;if(typeof o==='function')window.renderUploads=function(){const v=o.apply(this,arguments);try{arRender()}catch(e){console.error(e)}return v}})();
