@@ -1,0 +1,1 @@
+Rebuild requested 16-Dec-2026: phone back button handled by the app (one screen back; closes only from Home on a second press).

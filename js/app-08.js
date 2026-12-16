@@ -53,20 +53,22 @@ function arRender(){
  put('.nav-tabs button[data-target="analysis"]','<button class="btn-3d btn-white" data-target="allrec" onclick="navigateTo(\'allrec\')">🗂️ All Records</button>');
  put('.bottom-nav button[data-target="analysis"]','<button data-target="allrec" onclick="navigateTo(\'allrec\')"><span class="i">🗂️</span>Table</button>');
  const st=document.createElement('style');st.id='arCss';
- st.textContent='.bottom-nav button:nth-child(1){background:#b45309 !important}.bottom-nav button:nth-child(2),.bottom-nav button:nth-child(4){background:#475569 !important}.bottom-nav button:nth-child(3){background:#b91c1c !important}.bottom-nav button:disabled{opacity:.35}#mfab{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;z-index:100000;min-height:44px;min-width:44px;font-size:1.3rem;border-radius:12px}#mfab.show{display:block}';
+ st.textContent='.bottom-nav button:nth-child(1){background:#b45309 !important}.bottom-nav button:nth-child(2),.bottom-nav button:nth-child(4){background:#475569 !important}.bottom-nav button:nth-child(3){background:#b91c1c !important}.bottom-nav button:nth-child(5){background:#0e7490 !important}.bottom-nav button{font-size:.7rem !important}.bottom-nav button:disabled{opacity:.35}#mfab{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;z-index:100000;min-height:44px;min-width:44px;font-size:1.3rem;border-radius:12px}#mfab.show{display:block}';
  document.head.appendChild(st);
- /* bottom bar: only Table, Previous, Home, Next (every other page is in the menu) */
+ /* bottom bar: All Records, Previous, Home (centre), Next, Menu (every other page is in the menu) */
  const nav=document.querySelector('.bottom-nav');
- if(nav)nav.innerHTML='<button data-target="allrec" onclick="navigateTo(\'allrec\')"><span class="i">🗂️</span>Table</button>'
+ if(nav)nav.innerHTML='<button data-target="allrec" onclick="navigateTo(\'allrec\')"><span class="i">🗂️</span>All Records</button>'
   +'<button id="bnPrev" onclick="goBack()"><span class="i">◀</span>Previous</button>'
   +'<button data-target="home" onclick="navigateTo(\'home\')"><span class="i">🏠</span>Home</button>'
-  +'<button id="bnNext" onclick="goNext()"><span class="i">▶</span>Next</button>';
+  +'<button id="bnNext" onclick="goNext()"><span class="i">▶</span>Next</button>'
+  +'<button id="bnMenu" onclick="toggleMenu(event)"><span class="i">☰</span>Menu</button>';
  /* menu button that stays on top of pop-up screens too */
  const mf=document.createElement('button');mf.id='mfab';mf.className='btn-3d btn-white';mf.setAttribute('aria-label','Menu');mf.textContent='☰';
  mf.onclick=function(e){closeOverlays();toggleMenu(e)};document.body.appendChild(mf);
  /* open the tab = draw the table; keep Previous/Next in step */
  const rs=window.renderSection;if(typeof rs==='function')window.renderSection=function(id){const v=rs.apply(this,arguments);bnState();if(id==='allrec'){try{arRender()}catch(e){console.error(e)}}return v};
  const sh=window.syncHist;if(typeof sh==='function')window.syncHist=function(){const v=sh.apply(this,arguments);mfShow();return v};
+ const oa=document.querySelector('button[onclick="openAll()"]');if(oa)oa.style.display='none';
  bnState();
 })();
 function goNext(){if(navIndex<navHistory.length-1){navIndex++;renderSection(navHistory[navIndex])}}
