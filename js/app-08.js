@@ -110,13 +110,13 @@ function closeOverlays(){OVL.forEach(i=>{const e=document.getElementById(i);if(e
 })();
 /* ---- Updates: the app tells you when a new version or a new Android app file is ready ---- */
 const APK_URL='https://github.com/haseebmeerza/myhealthapp/releases/download/apk-latest/MyHealthApp.apk';
-const REL_API='https://api.github.com/repos/haseebmeerza/myhealthapp/releases/tags/apk-latest';
+const RUN_API='https://api.github.com/repos/haseebmeerza/myhealthapp/actions/workflows/build-apk.yml/runs?status=success&per_page=1';
 var upd={web:'',have:0,latest:0,chk:0,done:false};
 function updCap(){try{const C=window.Capacitor;if(!C)return null;return (C.Plugins&&C.Plugins.App)||(typeof C.registerPlugin==='function'?C.registerPlugin('App'):null)}catch(e){return null}}
 async function updCheck(manual){
  const T=Date.now();if(!manual&&T-upd.chk<600000)return;upd.chk=T;
  try{const r=await fetch('js/app-07.js?t='+T,{cache:'no-store'});const m=/APPV='(v[^']+)'/.exec(await r.text());upd.web=(m&&m[1]!==APPV)?m[1]:'';upd.done=true}catch(e){}
- try{const A=updCap();if(A&&typeof A.getInfo==='function'){const i=await A.getInfo();upd.have=parseInt(i.build,10)||0;const j=await (await fetch(REL_API)).json();const m=/Build (\d+)/.exec((j.body||'')+' '+(j.name||''));upd.latest=m?parseInt(m[1],10):0}}catch(e){}
+ try{const A=updCap();if(A&&typeof A.getInfo==='function'){const i=await A.getInfo();upd.have=parseInt(i.build,10)||0;const j=await (await fetch(RUN_API)).json();const w=j&&j.workflow_runs&&j.workflow_runs[0];upd.latest=w?parseInt(w.run_number,10)||0:0}}catch(e){}
  updShow();
  if(manual)toast(upd.web?'New version '+upd.web+' is ready':(upd.have&&upd.latest>upd.have)?'New Android app is ready to download':'You have the latest version');
 }
