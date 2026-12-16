@@ -8,6 +8,7 @@ const AR_KW=[['xr',/x-?ray|radiograph|bone age/i],['us',/ultrasound|sonograph/i]
 const arPretty=k=>String(k).replace(/[_-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
 const arSlug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
 let arAuto={};
+const SELCSS='width:100%;padding:12px 14px;margin:0 0 10px;font-size:1rem;font-weight:600;color:#14532d;background:#fff;border:2px solid #3b8556;border-radius:10px;box-sizing:border-box';
 function arType(r){
  const s=String(r.sec||'');
  /* a brand-new section name that the app does not know yet gets its own button */
@@ -30,8 +31,8 @@ function arRender(){
  Object.keys(cnts).filter(k=>!order.includes(k)&&k!=='oth').sort().forEach(k=>order.push(k));
  order.push('oth');
  if(arF!=='all'&&!order.includes(arF))arF='all';
- const chip=(k,t)=>`<button class="btn-3d ${arF===k?'btn-teal active-tab':'btn-white'}" style="padding:7px 12px;font-size:.82rem" data-k="${esc(k)}" onclick="arSet(this.dataset.k)">${t}</button>`;
- $('#arChips').innerHTML=chip('all','All ('+R.length+')')+order.map(k=>chip(k,arIcon(k)+' '+esc(arLabel(k))+' ('+(cnts[k]||0)+')')).join('');
+ const opt=(k,t)=>`<option value="${esc(k)}"${arF===k?' selected':''}>${t}</option>`;
+ $('#arChips').innerHTML='<select id="arSel" aria-label="Choose record type" onchange="arSet(this.value)" style="'+SELCSS+'">'+opt('all','🗂️ All records ('+R.length+')')+order.map(k=>opt(k,arIcon(k)+' '+esc(arLabel(k))+' ('+(cnts[k]||0)+')')).join('')+'</select>';
  const q=(arQ||'').trim();
  const L=T.filter(([r,k])=>(arF==='all'||k===arF)&&(!q||match(r,q))).map(a=>a[0]).sort(byDate);
  $('#arBadge').textContent=L.length+' of '+R.length;
@@ -43,7 +44,7 @@ function arRender(){
  if(document.getElementById('allrec'))return;
  const sec=document.createElement('section');sec.id='allrec';sec.className='page-section';
  sec.innerHTML='<div class="card"><h2>All Records <span class="badge" id="arBadge">0 of 0</span></h2>'
-  +'<p class="mu" style="margin-top:0">Every report in one table. Tap a button to see one type, or search any word. Tap Open to view the file.</p>'
+  +'<p class="mu" style="margin-top:0">Every report in one table. Pick a type from the list, or search any word. Tap Open to view the file.</p>'
   +'<input type="search" id="arQ" placeholder="🔍 Search test, medicine, hospital, date…" oninput="arQ=this.value;arRender()" autocomplete="off">'
   +'<div class="bar chips" id="arChips"></div><div class="table-wrap" id="arTable"></div></div>';
  const an=document.getElementById('analysis');if(an&&an.parentNode)an.parentNode.insertBefore(sec,an);else document.querySelector('.container').appendChild(sec);
@@ -52,23 +53,58 @@ function arRender(){
  put('.nav-tabs button[data-target="analysis"]','<button class="btn-3d btn-white" data-target="allrec" onclick="navigateTo(\'allrec\')">🗂️ All Records</button>');
  put('.bottom-nav button[data-target="analysis"]','<button data-target="allrec" onclick="navigateTo(\'allrec\')"><span class="i">🗂️</span>Table</button>');
  const st=document.createElement('style');st.id='arCss';
- st.textContent='.bottom-nav button:nth-child(3){background:#b45309 !important}.bottom-nav button:nth-child(4){background:#b0563a !important}.bottom-nav button:nth-child(5){background:#4361c2 !important}.bottom-nav button:nth-child(6){background:#8240b5 !important}.bottom-nav button:nth-child(7){background:#0e7490 !important}';
+ st.textContent='.bottom-nav button:nth-child(1){background:#b45309 !important}.bottom-nav button:nth-child(2),.bottom-nav button:nth-child(4){background:#475569 !important}.bottom-nav button:nth-child(3){background:#b91c1c !important}.bottom-nav button:disabled{opacity:.35}#mfab{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;z-index:100000;min-height:44px;min-width:44px;font-size:1.3rem;border-radius:12px}#mfab.show{display:block}';
  document.head.appendChild(st);
- /* open the tab = draw the table */
- const rs=window.renderSection;if(typeof rs==='function')window.renderSection=function(id){const v=rs.apply(this,arguments);if(id==='allrec'){try{arRender()}catch(e){console.error(e)}}return v};
+ /* bottom bar: only Table, Previous, Home, Next (every other page is in the menu) */
+ const nav=document.querySelector('.bottom-nav');
+ if(nav)nav.innerHTML='<button data-target="allrec" onclick="navigateTo(\'allrec\')"><span class="i">🗂️</span>Table</button>'
+  +'<button id="bnPrev" onclick="goBack()"><span class="i">◀</span>Previous</button>'
+  +'<button data-target="home" onclick="navigateTo(\'home\')"><span class="i">🏠</span>Home</button>'
+  +'<button id="bnNext" onclick="goNext()"><span class="i">▶</span>Next</button>';
+ /* menu button that stays on top of pop-up screens too */
+ const mf=document.createElement('button');mf.id='mfab';mf.className='btn-3d btn-white';mf.setAttribute('aria-label','Menu');mf.textContent='☰';
+ mf.onclick=function(e){closeOverlays();toggleMenu(e)};document.body.appendChild(mf);
+ /* open the tab = draw the table; keep Previous/Next in step */
+ const rs=window.renderSection;if(typeof rs==='function')window.renderSection=function(id){const v=rs.apply(this,arguments);bnState();if(id==='allrec'){try{arRender()}catch(e){console.error(e)}}return v};
+ const sh=window.syncHist;if(typeof sh==='function')window.syncHist=function(){const v=sh.apply(this,arguments);mfShow();return v};
+ bnState();
 })();
+function goNext(){if(navIndex<navHistory.length-1){navIndex++;renderSection(navHistory[navIndex])}}
+function bnState(){const p=document.getElementById('bnPrev'),n=document.getElementById('bnNext');if(p)p.disabled=navIndex<=0;if(n)n.disabled=navIndex>=navHistory.length-1}
+const OVL=['sosModal','docModal','recModal','anFull'];
+function mfShow(){const f=document.getElementById('mfab');if(f)f.classList.toggle('show',OVL.some(i=>{const e=document.getElementById(i);return e&&e.classList.contains('open')}))}
+function closeOverlays(){OVL.forEach(i=>{const e=document.getElementById(i);if(e&&e.classList.contains('open'))({sosModal:closeSOS,docModal:closeDoc,recModal:closeRec,anFull:closeAnFull})[i]()});mfShow()}
 /* ---- Analysis tab: one dropdown instead of a crowd of buttons (the old buttons stay hidden and keep working underneath) ---- */
 (function anDrop(){
  const box=document.querySelector('.analysis-selector');if(!box||document.getElementById('anSel'))return;
  const items=[...box.querySelectorAll('button')].map(b=>{const m=/switchAnalysis\('([^']+)'/.exec(b.getAttribute('onclick')||'');return m?{t:m[1],l:b.textContent.replace(/\s+/g,' ').trim(),b}:null}).filter(Boolean);
  if(!items.length)return;
  const sel=document.createElement('select');sel.id='anSel';sel.setAttribute('aria-label','Choose analysis');
- sel.style.cssText='width:100%;padding:12px 14px;margin:0 0 14px;font-size:1rem;font-weight:600;color:#14532d;background:#fff;border:2px solid #3b8556;border-radius:10px;box-sizing:border-box';
+ sel.style.cssText=SELCSS+';margin-bottom:14px';
  sel.innerHTML=items.map(i=>'<option value="'+esc(i.t)+'">'+esc(i.l)+'</option>').join('');
  sel.onchange=()=>{const i=items.find(x=>x.t===sel.value);if(i)switchAnalysis(i.t,i.b)};
  box.parentNode.insertBefore(sel,box);box.style.display='none';
  const sw=window.switchAnalysis;if(typeof sw==='function')window.switchAnalysis=function(t,b){const v=sw.apply(this,arguments);sel.value=t;return v};
  try{sel.value=anCur}catch(e){}
+})();
+/* ---- Doctors filters and Records folders as dropdown lists ---- */
+(function dropAll(){
+ const rd=window.renderDoctors;
+ if(typeof rd==='function')window.renderDoctors=function(){const v=rd.apply(this,arguments);try{
+  const box=document.getElementById('dChips');if(box){const bs=[...box.querySelectorAll('button')];if(bs.length){
+   const sel=document.createElement('select');sel.id='dSel';sel.setAttribute('aria-label','Choose doctor type');sel.style.cssText=SELCSS;
+   bs.forEach(b=>{const m=/dcat='([^']*)'/.exec(b.getAttribute('onclick')||'');if(!m)return;const o=document.createElement('option');o.value=m[1];o.textContent=b.textContent.trim();if(b.classList.contains('active-tab'))o.selected=true;sel.appendChild(o)});
+   sel.onchange=()=>{dcat=sel.value;renderDoctors()};box.innerHTML='';box.appendChild(sel)}}
+ }catch(e){console.error(e)}return v};
+ const rr=window.renderRecords;
+ if(typeof rr==='function')window.renderRecords=function(){const v=rr.apply(this,arguments);try{
+  const box=document.getElementById('recCats');if(box){const bs=[...box.querySelectorAll('button')];if(bs.length){
+   const sel=document.createElement('select');sel.id='fSel';sel.setAttribute('aria-label','Open a folder');sel.style.cssText=SELCSS;
+   sel.innerHTML='<option value="">📂 Open a folder…</option>';
+   bs.forEach(b=>{const m=/openCat\('([^']*)'/.exec(b.getAttribute('onclick')||'');if(!m)return;const ic=(b.querySelector('.ci')||{}).textContent||'',nm=(b.querySelector('b')||{}).textContent||m[1],ct=(b.querySelector('small')||{}).textContent||'';const o=document.createElement('option');o.value=m[1];o.textContent=(ic+' '+nm+(ct?' ('+ct+')':'')).trim();sel.appendChild(o)});
+   sel.onchange=()=>{if(sel.value)openCat(sel.value)};box.innerHTML='';box.appendChild(sel)}}
+ }catch(e){console.error(e)}return v};
+ try{renderDoctors()}catch(e){}try{renderRecords()}catch(e){}
 })();
 /* refresh this table whenever records are loaded, saved or deleted */
 (function(){const o=window.renderUploads;if(typeof o==='function')window.renderUploads=function(){const v=o.apply(this,arguments);try{arRender()}catch(e){console.error(e)}return v}})();
