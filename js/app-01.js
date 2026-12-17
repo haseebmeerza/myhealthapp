@@ -90,7 +90,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const fd=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(d||'');return m?m[3]+'-'+MON[+m[2]-1]+'-'+m[1]:'No date'};
+const fd=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(d||'');return m?m[3]+'-'+m[2]+'-'+m[1]:'No date'}; /* dd-mm-yyyy */
 const SEC=[['rx','Prescription'],['lab','Lab Reports'],['mri','MRI'],['ct','CT Scan'],['eye','Eye (OCT / Visual Fields)'],['eeg','EEG'],['dx','Hospital Rpt & Certificate'],['gr','Growth Chart'],['scan','Other Papers']];
 const sn=id=>(SEC.find(s=>s[0]===id)||[0,id])[1];
 const TAG='\n§§',COUNTRIES=['UAE','Pakistan','Other'],LEG={first:'dx',treat:'dx',uae:'scan',pk:'scan',o1:'scan',o2:'scan',o3:'scan'};
