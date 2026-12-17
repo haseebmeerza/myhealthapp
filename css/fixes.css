@@ -1,59 +1,91 @@
-/* MyHealth app - v5.3 fixes (loaded last by js/app-08.js) */
-/* ===== v5.3 fixes: readable button text, bottom bar always visible, menu on the left, no scroll trap ===== */
-:root { --navh: calc(76px + env(safe-area-inset-bottom, 0px)); }
-
-/* 1. light buttons get dark green text (the white !important rule above was making them unreadable) */
-.btn-3d.btn-white, .btn-white, a.btn-white, label.btn-white {
-  color: #14532d !important; text-shadow: none !important; background: #ffffff !important; border: 1px solid #86b79a !important;
-}
-.btn-3d.btn-white.active-tab, .btn-white.active-tab, .nav-tabs .btn-white.active-tab {
-  color: #ffffff !important; background: #14532d !important; border-color: #14532d !important;
-}
-.btn-3d:disabled, .btn-3d[disabled] { opacity: .45; }
-button:disabled { cursor: default; }
-
-/* 2. bottom bar: Menu, Previous, Home, All Records. Always on screen, above every pop-up */
-.bottom-nav { position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important; z-index: 2000 !important;
-  display: flex !important; transform: none !important; }
-.bottom-nav button { color: #fff !important; }
-.bottom-nav #bnMenu { background: #0e7490 !important; }
-.bottom-nav #bnPrev { background: #475569 !important; }
-.bottom-nav button[data-target="home"] { background: #b91c1c !important; }
-.bottom-nav button[data-target="allrec"] { background: #b45309 !important; }
-.bottom-nav button:disabled { opacity: .4; }
-body { padding-bottom: calc(var(--navh) + 14px) !important; }
-#toast { bottom: calc(var(--navh) + 12px) !important; z-index: 2100; }
-#updBar { bottom: calc(var(--navh) + 10px) !important; z-index: 2050; }
-
-/* pop-ups stop above the bar instead of covering it */
-.modal-backdrop { bottom: var(--navh) !important; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-#anFull { height: calc(100vh - var(--navh)); height: calc(100dvh - var(--navh)); }
-#anFull.rot, #anFull.rot2 { width: calc(100vh - var(--navh)); width: calc(100dvh - var(--navh)); height: 100vw; height: 100dvw; }
-body.modal-open { overflow: hidden; }
-
-/* menu opens from the left, just above the bar */
-#menuPanel { position: fixed !important; top: auto !important; right: auto !important; left: 8px !important; bottom: calc(var(--navh) + 6px) !important;
-  z-index: 2010 !important; max-height: calc(100vh - var(--navh) - 90px); max-height: calc(100dvh - var(--navh) - 90px); overflow-y: auto; overscroll-behavior: contain; }
-#menuBack { z-index: 1990 !important; }
-#menuPanel button.on { color: #0b3d20 !important; }
-#mfab { display: none !important; }
-
-/* 3. scrolling: a table must never trap the finger (was overscroll-behavior: contain) */
-.table-wrap { overscroll-behavior: auto !important; touch-action: pan-x pan-y; }
-.table-wrap:not(:has(table)) { max-height: none; }
-html { scroll-padding-bottom: var(--navh); }
-
-/* v5.4: menu items were hidden under the tap-catcher (it sat above the header that holds the menu) and had no colour */
-#menuBack { z-index: 99 !important; }
-#menuPanel { padding: 8px !important; background: #e4ede0 !important; border: 2px solid #14532d !important; }
-#menuPanel button { color: #fff !important; background: #166534 !important; border: 0 !important; border-radius: 10px !important;
-  margin: 0 0 6px !important; font-weight: 800 !important; text-shadow: 0 1px 1px rgba(0,0,0,.3); }
-#menuPanel button:nth-of-type(2) { background: #b45309 !important; }
-#menuPanel button:nth-of-type(3) { background: #1e4e8c !important; }
-#menuPanel button:nth-of-type(4) { background: #8240b5 !important; }
-#menuPanel button:nth-of-type(5) { background: #0e7490 !important; }
-#menuPanel button:nth-of-type(6) { background: #475569 !important; }
-#menuPanel button:nth-of-type(7) { background: #a21caf !important; }
-#menuPanel button:nth-of-type(n+8) { background: #b91c1c !important; }
-#menuPanel button.on { color: #fff !important; box-shadow: inset 0 -4px 0 #facc15 !important; }
-#menuPanel hr { display: none; }
+/* MyHealth app v6.0 - mobile skin from the approved sample (teal, white cards, 4 bottom tabs). Loaded last. */
+:root{--primary:#0f766e;--primary-dark:#115e59;--primary-light:#f0fdfa;--bg:#f1f5f9;--card:#fff;--border:#e2e8f0;--text:#0f172a;--muted:#64748b;--sos:#dc2626;--sos-light:#fef2f2;--navh:calc(68px + env(safe-area-inset-bottom,0px))}
+html body{background:#f1f5f9 !important;color:#0f172a;padding-bottom:calc(var(--navh) + 14px) !important;-webkit-tap-highlight-color:transparent}
+html body .container{padding:12px !important;max-width:640px;margin:0 auto}
+html body .nav-bar{display:none !important}
+/* header */
+html body header{background:#0f766e !important;color:#fff !important;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px !important;display:flex !important;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.14) !important;border:0 !important}
+html body header .brand{min-width:0;flex:1}
+html body header .brand h1{margin:0 !important;font-size:1rem !important;font-weight:700;color:#fff !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body header .brand span{display:block;font-size:.74rem;opacity:.92;margin-top:1px;color:#fff}
+html body header .hdr-r{flex-shrink:0;display:flex;gap:6px}
+html body .btn-sos-top{background:#dc2626 !important;color:#fff !important;border:2px solid #fff !important;padding:8px 13px;border-radius:999px;font-weight:800;font-size:.82rem;min-height:38px;box-shadow:0 2px 6px rgba(220,38,38,.4) !important;cursor:pointer}
+html body #menuBtn{display:none !important}
+/* cards, headings, badges */
+html body .card{background:#fff !important;border:1px solid #e2e8f0 !important;border-radius:14px !important;padding:14px !important;margin-bottom:12px !important;box-shadow:0 1px 2px rgba(0,0,0,.03) !important}
+html body .card h2{font-size:.95rem !important;font-weight:800;color:#0f172a !important;border:0 !important;padding:0 !important;margin:0 0 10px !important;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+html body .badge{background:#f0fdfa !important;color:#115e59 !important;border:1px solid #99f6e4;border-radius:999px;font-size:.72rem !important;font-weight:800;padding:3px 9px}
+html body .mu{color:#64748b !important}
+/* buttons: flat, readable */
+html body .btn-3d{border:0 !important;box-shadow:none !important;border-radius:10px !important;font-weight:700 !important;text-shadow:none !important;background:#0f766e !important;color:#fff !important;min-height:40px;cursor:pointer}
+html body .btn-3d:active{transform:scale(.98)}
+html body .btn-3d.btn-white,html body a.btn-white,html body label.btn-white{background:#fff !important;color:#115e59 !important;border:1.5px solid #0f766e !important}
+html body .btn-3d.btn-red{background:#dc2626 !important;color:#fff !important}
+html body .btn-3d.btn-gold{background:#d97706 !important;color:#fff !important}
+html body .btn-3d.btn-teal{background:#0f766e !important;color:#fff !important}
+html body .btn-3d.active-tab{background:#0f766e !important;color:#fff !important}
+html body .btn-3d:disabled{opacity:.45}
+/* forms */
+html body input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),html body select,html body textarea{background:#fff !important;border:1px solid #cbd5e1 !important;border-radius:10px !important;font-size:16px !important;color:#0f172a !important}
+html body input:focus,html body select:focus,html body textarea:focus{border-color:#0f766e !important;box-shadow:0 0 0 2px rgba(15,118,110,.2) !important}
+/* tables */
+html body table th{background:#f8fafc !important;color:#115e59 !important;font-weight:800;border:1px solid #e2e8f0 !important}
+html body table td{border:1px solid #e2e8f0 !important;color:#0f172a}
+html body .table-wrap{border:1px solid #e2e8f0;border-radius:10px;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:auto !important;touch-action:pan-x pan-y}
+html body a.doc-link{color:#0f766e !important;font-weight:800}
+/* section head + back row */
+.sec-head{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 9px}
+.sec-head h2{margin:0;font-size:.92rem;font-weight:800;color:#0f172a}
+.sec-head span{font-size:.75rem;color:#64748b;font-weight:600}
+.back-row{margin:0 0 10px}
+.back-row button,html body #recCat .bar>.btn-3d,html body #recAll .bar>.btn-3d:first-child{background:#fff !important;color:#0f172a !important;border:1px solid #e2e8f0 !important;border-radius:10px !important;padding:8px 14px !important;font-size:.82rem !important;font-weight:800 !important;width:auto !important;min-height:38px}
+/* SOS banner + add hero */
+.sos-banner{background:#fef2f2;border:1px solid #fca5a5;border-left:4px solid #dc2626;border-radius:12px;padding:11px 12px;margin-bottom:12px;cursor:pointer}
+.sos-banner-top{display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#dc2626;font-size:.8rem}
+.sos-banner p{margin:4px 0 0;font-size:.79rem;color:#7f1d1d;line-height:1.35}
+.add-hero{background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 4px 10px rgba(15,118,110,.25)}
+.add-hero-top{display:flex;align-items:center;gap:11px;margin-bottom:11px}
+.add-hero-ico{background:rgba(255,255,255,.22);width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.add-hero strong{display:block;font-size:.95rem}
+.add-hero small{display:block;font-size:.75rem;opacity:.92;margin-top:1px}
+.add-hero-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html body .add-hero-btns label,html body .add-hero-btns button{background:#fff !important;color:#115e59 !important;border:0 !important;border-radius:10px;padding:11px 6px;font-weight:800;font-size:.85rem;text-align:center;cursor:pointer;min-height:42px;display:flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box}
+.add-hero-btns .span-all{grid-column:1/-1;background:rgba(255,255,255,.18) !important;color:#fff !important}
+/* department rows (the folders) */
+.dept-list{display:block}
+.dept-row{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:9px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;min-height:62px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.dept-row:active{background:#f8fafc;transform:scale(.99)}
+.dept-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.dept-icon{width:40px;height:40px;border-radius:10px;background:#f0fdfa;display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0}
+.dept-info{min-width:0;flex:1}
+.dept-info strong{display:block;font-size:.9rem;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dept-info small{display:block;font-size:.74rem;color:#64748b;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dept-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.dept-count{background:#0f766e;color:#fff;font-weight:800;font-size:.75rem;min-width:24px;text-align:center;padding:3px 8px;border-radius:999px}
+.dept-chev{color:#64748b;font-weight:700;font-size:1.1rem}
+/* pills (summary + analysis) */
+html body #arChips{display:flex !important;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:6px;margin:0 !important;flex:1 1 100% !important}
+#arChips::-webkit-scrollbar,.analysis-selector::-webkit-scrollbar{display:none}
+#arChips select,#anSel{display:none !important}
+html body .analysis-selector{display:flex !important;flex-wrap:nowrap !important;gap:6px !important;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:8px;margin-bottom:8px}
+.pill,html body .analysis-selector .btn-3d{padding:8px 13px !important;border-radius:999px !important;border:1px solid #e2e8f0 !important;background:#fff !important;color:#0f172a !important;font-size:.78rem !important;font-weight:700 !important;white-space:nowrap;flex:0 0 auto !important;width:auto !important;min-height:36px !important;cursor:pointer}
+.pill.on,html body .analysis-selector .btn-3d.btn-teal,html body .analysis-selector .btn-3d.active-tab{background:#0f766e !important;color:#fff !important;border-color:#0f766e !important}
+/* AI analysis look */
+html body .ai-out{background:#fffbeb;border:1px solid #fcd34d;border-left:4px solid #d97706;border-radius:10px;color:#78350f}
+/* Care page */
+.care-links .dept-row{margin-bottom:8px}
+.ayat-banner{border-radius:12px !important}
+/* bottom bar: Home, Summary, AI Analysis, Care. Always visible, above pop-ups */
+html body .bottom-nav{position:fixed !important;left:0 !important;right:0 !important;bottom:0 !important;z-index:2000 !important;display:grid !important;grid-template-columns:repeat(4,1fr);gap:0 !important;background:#fff !important;border-top:1px solid #e2e8f0 !important;padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px)) !important;box-shadow:0 -2px 10px rgba(0,0,0,.06) !important;transform:none !important}
+html body .bottom-nav button[data-tab]{background:none !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;display:flex !important;flex-direction:column;align-items:center;justify-content:center;font-size:.68rem !important;font-weight:700;color:#64748b !important;padding:3px 2px;min-height:54px;text-shadow:none !important;cursor:pointer}
+html body .bottom-nav button[data-tab] .i{font-size:1.3rem;margin-bottom:2px;line-height:1}
+html body .bottom-nav button[data-tab].on{color:#0f766e !important}
+/* pop-ups stop above the bar; page behind does not scroll */
+html body .modal-backdrop{bottom:var(--navh) !important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#anFull{height:calc(100vh - var(--navh));height:calc(100dvh - var(--navh))}
+#anFull.rot,#anFull.rot2{width:calc(100vh - var(--navh));width:calc(100dvh - var(--navh));height:100vw;height:100dvw}
+body.modal-open{overflow:hidden}
+#toast{bottom:calc(var(--navh) + 12px) !important;z-index:2100}
+#updBar{bottom:calc(var(--navh) + 10px) !important;z-index:2050}
+#mfab{display:none !important}
+html{scroll-padding-bottom:var(--navh)}
