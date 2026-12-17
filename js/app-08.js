@@ -69,27 +69,23 @@ input:focus,select:focus,textarea:focus{outline:0 !important;border-color:#6f9a7
  const st=document.createElement('style');st.id='arCss';
  st.textContent=SOFTCSS+'.bottom-nav button:nth-child(1){background:#b45309 !important}.bottom-nav button:nth-child(2),.bottom-nav button:nth-child(4){background:#475569 !important}.bottom-nav button:nth-child(3){background:#b91c1c !important}.bottom-nav button:nth-child(5){background:#0e7490 !important}.bottom-nav button{font-size:.7rem !important}.bottom-nav button:disabled{opacity:.35}#menuBtn{display:none !important}#updBar{display:none;position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:95;background:#fef3c7;color:#78350f;border:2px solid #d97706;border-radius:12px;padding:10px 12px;font-size:.9rem;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.25);align-items:center;gap:10px;justify-content:space-between}#updBar.show{display:flex}#updBar button{flex:none;padding:8px 12px;font-size:.85rem}#mfab{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;z-index:100000;min-height:44px;min-width:44px;font-size:1.3rem;border-radius:12px}#mfab.show{display:block}';
  document.head.appendChild(st);
- /* bottom bar: All Records, Previous, Home (centre), Next, Menu (every other page is in the menu) */
+ /* bottom bar (v5.3): Menu, Previous, Home, All Records. No Next button. Every other page is in the menu. */
  const nav=document.querySelector('.bottom-nav');
- if(nav)nav.innerHTML='<button data-target="allrec" onclick="navigateTo(\'allrec\')"><span class="i">🗂️</span>All Records</button>'
-  +'<button id="bnPrev" onclick="goBack()"><span class="i">◀</span>Previous</button>'
-  +'<button data-target="home" onclick="navigateTo(\'home\')"><span class="i">🏠</span>Home</button>'
-  +'<button id="bnNext" onclick="goNext()"><span class="i">▶</span>Next</button>'
-  +'<button id="bnMenu" onclick="toggleMenu(event)"><span class="i">☰</span>Menu</button>';
- /* menu button that stays on top of pop-up screens too */
- const mf=document.createElement('button');mf.id='mfab';mf.className='btn-3d btn-white';mf.setAttribute('aria-label','Menu');mf.textContent='☰';
- mf.onclick=function(e){closeOverlays();toggleMenu(e)};document.body.appendChild(mf);
- /* open the tab = draw the table; keep Previous/Next in step */
+ if(nav)nav.innerHTML='<button id="bnMenu" onclick="closeOverlays();toggleMenu(event)"><span class="i">☰</span>Menu</button>'
+  +'<button id="bnPrev" onclick="bnPrev()"><span class="i">◀</span>Previous</button>'
+  +'<button data-target="home" onclick="closeOverlays();navigateTo(\'home\')"><span class="i">🏠</span>Home</button>'
+  +'<button data-target="allrec" onclick="closeOverlays();navigateTo(\'allrec\')"><span class="i">🗂️</span>All Records</button>';
+ /* open the tab = draw the table; keep Previous in step */
  const rs=window.renderSection;if(typeof rs==='function')window.renderSection=function(id){const v=rs.apply(this,arguments);bnState();if(id==='allrec'){try{arRender()}catch(e){console.error(e)}}return v};
  const sh=window.syncHist;if(typeof sh==='function')window.syncHist=function(){const v=sh.apply(this,arguments);mfShow();return v};
  const oa=document.querySelector('button[onclick="openAll()"]');if(oa)oa.style.display='none';
  document.querySelectorAll('#recHome p.mu').forEach(p=>{if(/Gemini sorts it/.test(p.textContent))p.style.display='none'});
  bnState();
 })();
-function goNext(){if(navIndex<navHistory.length-1){navIndex++;renderSection(navHistory[navIndex])}}
-function bnState(){const p=document.getElementById('bnPrev'),n=document.getElementById('bnNext');if(p)p.disabled=navIndex<=0;if(n)n.disabled=navIndex>=navHistory.length-1}
+function bnPrev(){if(OVL.some(i=>{const e=document.getElementById(i);return e&&e.classList.contains('open')}))closeOverlays();else goBack()}
+function bnState(){const p=document.getElementById('bnPrev');if(p)p.disabled=navIndex<=0}
 const OVL=['sosModal','docModal','recModal','anFull'];
-function mfShow(){const f=document.getElementById('mfab');if(f)f.classList.toggle('show',OVL.some(i=>{const e=document.getElementById(i);return e&&e.classList.contains('open')}))}
+function mfShow(){document.body.classList.toggle('modal-open',OVL.some(i=>{const e=document.getElementById(i);return e&&e.classList.contains('open')}))}
 function closeOverlays(){OVL.forEach(i=>{const e=document.getElementById(i);if(e&&e.classList.contains('open'))({sosModal:closeSOS,docModal:closeDoc,recModal:closeRec,anFull:closeAnFull})[i]()});mfShow()}
 /* ---- Analysis tab: one dropdown instead of a crowd of buttons (the old buttons stay hidden and keep working underneath) ---- */
 (function anDrop(){
@@ -160,3 +156,5 @@ function updBoxHtml(){
 /* refresh this table whenever records are loaded, saved or deleted */
 (function(){const o=window.renderUploads;if(typeof o==='function')window.renderUploads=function(){const v=o.apply(this,arguments);try{arRender()}catch(e){console.error(e)}return v}})();
 try{arRender()}catch(e){}
+/* v5.3 fixes stylesheet: added last so it wins over every earlier rule */
+(function(){if(document.getElementById('fixCss'))return;const l=document.createElement('link');l.id='fixCss';l.rel='stylesheet';l.href='css/fixes.css?v='+APPV;document.head.appendChild(l)})();
