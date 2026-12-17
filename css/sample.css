@@ -1,29 +1,33 @@
-/* MyHealth v6.3 - look of the supplied sample (myhealth-mominah-mobile-revised): 18px base font, blue-tinted cards, flat teal header, blue bottom bar. Loaded after fixes.css */
-html{font-size:18px !important}
-:root{--card:#eaf4ff}
-html body{background:#f1f5f9 !important}
-html body header{background:#0f766e !important;box-shadow:0 2px 8px rgba(0,0,0,.14) !important}
-html body .card{background:#eaf4ff !important;border:1px solid #e2e8f0 !important}
-html body .dept-row{background:#eaf4ff}
-html body input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),html body select,html body textarea{background:#edf6ff !important}
-.back-row button,html body #recCat .bar>.btn-3d,html body #recAll .bar>.btn-3d:first-child,.pill,html body .analysis-selector .btn-3d{background:#edf6ff !important}
-.pill.on,html body .analysis-selector .btn-3d.btn-teal,html body .analysis-selector .btn-3d.active-tab{background:#0f766e !important;color:#fff !important}
-html body .btn-3d.btn-white,html body a.btn-white,html body label.btn-white{background:#edf6ff !important}
-html body .bottom-nav{background:#dceeff !important;border-top:2px solid #9fc5ec !important}
-html body .bottom-nav button[data-tab]{background:#c9e2fb !important;color:#36536f !important;border-radius:10px !important;margin:0 3px !important;min-width:0}
-html body .bottom-nav button[data-tab].on{background:#1769aa !important;color:#fff !important;box-shadow:0 2px 6px rgba(23,105,170,.25) !important}
-/* Home: primary diagnosis + vitals, as in the sample */
-.diagnosis-line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.66rem;font-weight:800;line-height:1.25;letter-spacing:-.25px}
-.vitals-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%}
-.vital-cell{min-width:0;padding:6px 3px;border:1px solid #b6d7f5;border-radius:8px;background:#dceeff;text-align:center}
-.vital-cell span{display:block;color:#334155;font-size:.62rem;line-height:1.15;margin-bottom:2px}
-.vital-cell strong{display:block;color:#123d68;font-size:.68rem;line-height:1.15;overflow-wrap:anywhere}
+/* MyHealth v6.4 - compact. From the sample only: larger text and the blue row colour. Headers, padding and buttons stay small. */
+html body header{padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px !important}
+html body header .brand h1{font-size:15px !important}
+html body header .brand span{font-size:11px !important}
+html body .btn-sos-top{padding:5px 11px !important;min-height:32px !important;font-size:12px !important}
+html body .card{padding:10px 12px !important;margin-bottom:8px !important}
+html body .card h2{font-size:14px !important;margin:0 0 6px !important}
+.sec-head{margin:2px 2px 6px}
+.sec-head h2{font-size:14px}
+html body .add-hero{padding:10px !important;margin-bottom:8px !important}
+.add-hero-top{margin-bottom:8px}
+.add-hero-ico{width:32px;height:32px;font-size:1.1rem}
+.add-hero strong{font-size:15px}
+.add-hero small{font-size:12px}
+html body .add-hero-btns label,html body .add-hero-btns button{min-height:36px !important;padding:7px 6px !important;font-size:14px !important}
+/* rows: sample colour + larger text */
+html body .dept-row,html body .dc{background:#eaf4ff}
+html body .dept-row{min-height:0;padding:8px 10px;margin-bottom:6px}
+.dept-icon{width:34px;height:34px;font-size:1.1rem}
+.dept-info strong{font-size:16px}
+.dept-info small{font-size:13px}
+html body .mu,.kv{font-size:13px}
+html body table th,html body table td{font-size:14px !important}
+html body .bottom-nav button[data-tab]{font-size:12px !important;min-height:48px !important}
 /* Care: doctors only */
-.dr-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 10px}
+.dr-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 8px}
 .dr-row>*{min-width:0;margin:0 !important}
 #drGo{width:100%}
-.dr-wait{padding:14px;text-align:center;color:#64748b;font-weight:700}
-.dr-note{font-size:.72rem;margin:8px 0 0}
-html body .dc{background:#edf6ff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:10px}
+.dr-wait{padding:10px;text-align:center;color:#64748b;font-weight:700}
+.dr-note{margin:6px 0 0}
+html body .dc{border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin-bottom:8px}
 html body .dc .bar{display:flex;gap:8px;flex-wrap:wrap}
 html body .dc .bar .btn-3d{flex:1 1 0;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}

@@ -1,16 +1,15 @@
-/* MyHealth app - script part 10: v6.3 look of the supplied sample, Care = doctors only (saved list + AI search anywhere), Menu button, diagnosis on Home only. Loaded after app-09.js */
+/* MyHealth app - script part 10: v6.4 compact look (sample text size and row colour only), Care = doctors only (saved list + AI search anywhere), Menu button, no diagnosis strip. Loaded after app-09.js */
 (function v62(){
  if(window.__v62)return;window.__v62=1;
  const Q=s=>document.querySelector(s),QA=s=>[...document.querySelectorAll(s)];
  /* ---- look of the sample ---- */
- if(!Q('#sampleCss')){const l=document.createElement('link');l.id='sampleCss';l.rel='stylesheet';l.href='css/sample.css?v=63';document.head.appendChild(l)}
+ if(!Q('#sampleCss')){const l=document.createElement('link');l.id='sampleCss';l.rel='stylesheet';l.href='css/sample.css?v=64';document.head.appendChild(l)}
  /* ---- header as in the sample: name, date dd-mm-yyyy, Menu + SOS ---- */
- const br=Q('header .brand');if(br){br.innerHTML=br.innerHTML.replace('31-Jul-2012','31-07-2012');const h=br.querySelector('h1');if(h&&h.textContent.indexOf('\u{1FA7A}')<0)h.textContent='\u{1FA7A} '+h.textContent}
+ const br=Q('header .brand');if(br)br.innerHTML=br.innerHTML.replace('31-Jul-2012','31-07-2012');
  const hr=Q('header .hdr-r');if(hr&&!Q('#hdrMenu'))hr.insertAdjacentHTML('afterbegin','<button id="hdrMenu" class="btn-sos-top" style="background:rgba(255,255,255,.16) !important;box-shadow:none !important" onclick="closeOverlays();navigateTo(\'settings\')">\u2630 Menu</button>');
- /* ---- Home: only the sample's Primary Diagnosis + vitals card (no SOS strip, no diagnosis cards elsewhere) ---- */
- const rh=Q('#recHome'),ayat=Q('#careAyat');
+ /* ---- Home: no diagnosis strip (screen space) ---- */
+ const ayat=Q('#careAyat');
  QA('.sos-banner').forEach(b=>b.remove());
- if(rh&&!Q('#homeDx'))rh.insertAdjacentHTML('afterbegin','<div class="card" id="homeDx" style="margin-bottom:12px"><h2 style="margin:0 0 7px;font-size:1rem;display:block">&#129658; Primary Diagnosis</h2><div class="diagnosis-line">S/P Craniopharyngioma Resection (WHO Grade I)</div><h3 style="margin:8px 0 6px;font-size:.84rem;color:var(--primary-dark)">&#128200; Latest Recorded Vitals</h3><div class="vitals-row"><div class="vital-cell"><span>BP</span><strong>Not recorded</strong></div><div class="vital-cell"><span>Weight</span><strong>36.5 kg</strong></div><div class="vital-cell"><span>Height</span><strong>142 cm</strong></div></div><div class="mu" style="font-size:.66rem;margin-top:4px">Recorded: 22-06-2024 (weight/height); BP not available</div></div>');
  /* Summary: remove the old Home cards (diagnosis, vitals, key reports) that were moved there */
  QA('#allrec .card').forEach(c=>{if(/Confirmed Diagnosis|Latest Vitals|Key Reports/i.test((c.textContent||'').slice(0,60)))c.style.display='none'});
  const row=(ic,t,s,go)=>'<div class="dept-row" onclick="'+go+'"><div class="dept-left"><div class="dept-icon">'+ic+'</div><div class="dept-info"><strong>'+t+'</strong><small>'+s+'</small></div></div><div class="dept-right"><span class="dept-chev">&rsaquo;</span></div></div>';
