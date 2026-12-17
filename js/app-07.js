@@ -41,7 +41,7 @@ addEventListener('popstate',()=>{if(!navReady)return;if(navIgnore>0){navIgnore--
 /* Phone back button, two layers that never fight each other:
    1) Browser history (always on): if the app does nothing special, Android walks back through the history entries pushed above.
    2) Android plugin listener (when found): handles the press itself, then syncHist() tidies the history entries. */
-var backMode='browser history',APPV='v6.0',APPD='17-Dec-2026'; /* BUMP APPV + APPD ON EVERY CHANGE */
+var backMode='browser history',APPV='v6.1',APPD='17-Dec-2026'; /* BUMP APPV + APPD ON EVERY CHANGE */
 function histInit(){try{history.replaceState({b:1},'');navReady=true;document.addEventListener('click',()=>{if(navReady&&!guarded){guarded=true;history.pushState({g:1},'')}},true)}catch(e){}}
 /* ===== Analysis full-screen popup, landscape ===== */
 var anCur='mri',anFlipped=false;
@@ -68,4 +68,4 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
   histInit();
   {const f=document.getElementById('ftTxt');if(f)f.innerHTML='App '+APPV+' · by <b>Haseeb Mirza</b> · <a href="tel:+971507256801">+971507256801</a>'}
 /* v5.2: All Records tab, dropdowns, bottom bar, menu button, soft colours and update notices live in js/app-08.js (loaded after every other script has run) */
-(function(){const s=document.createElement('script');s.src='js/app-08.js?v=60';s.onload=function(){const t=document.createElement('script');t.src='js/app-09.js?v=60';document.body.appendChild(t)};document.body.appendChild(s)})();
+(function(){const s=document.createElement('script');s.src='js/app-08.js?v=61';s.onload=function(){const t=document.createElement('script');t.src='js/app-09.js?v=61';document.body.appendChild(t)};document.body.appendChild(s)})();

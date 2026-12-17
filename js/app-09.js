@@ -35,7 +35,7 @@
  const rh=Q('#recHome');
  if(rh&&!Q('#v6hero')){
   const top=document.createElement('div');top.id='v6hero';
-  top.innerHTML='<div class="sos-banner" onclick="openSOS()"><div class="sos-banner-top"><span>⚠️ PANHYPOPITUITARISM &amp; DI</span><span>SOS CARD →</span></div><p>Urgent <b>IV Hydrocortisone</b> needed if fever, vomiting, or surgery. Tap for emergency card &amp; calls.</p></div>'
+  top.innerHTML='<div class="sos-banner" onclick="openSOS()"><div class="sos-banner-top"><span>⚠️ CRANIOPHARYNGIOMA</span><span>SOS CARD →</span></div><p>WHO Grade I • Urgent <b>IV Hydrocortisone</b> needed if fever, vomiting, or surgery. Tap for emergency card &amp; calls.</p></div>'
    +'<div class="add-hero"><div class="add-hero-top"><div class="add-hero-ico">📷</div><div><strong>Add New Record</strong><small>Scan or upload a report — it is sorted by itself</small></div></div>'
    +'<div class="add-hero-btns"><label for="fs">📷 Scan</label><label for="fu">⬆ Upload</label><button class="span-all" onclick="syncNow()">🔄 Sync with Google Sheet</button></div></div>';
   rh.insertBefore(top,rh.firstChild);
