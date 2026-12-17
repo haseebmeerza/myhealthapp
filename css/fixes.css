@@ -42,3 +42,18 @@ body.modal-open { overflow: hidden; }
 .table-wrap { overscroll-behavior: auto !important; touch-action: pan-x pan-y; }
 .table-wrap:not(:has(table)) { max-height: none; }
 html { scroll-padding-bottom: var(--navh); }
+
+/* v5.4: menu items were hidden under the tap-catcher (it sat above the header that holds the menu) and had no colour */
+#menuBack { z-index: 99 !important; }
+#menuPanel { padding: 8px !important; background: #e4ede0 !important; border: 2px solid #14532d !important; }
+#menuPanel button { color: #fff !important; background: #166534 !important; border: 0 !important; border-radius: 10px !important;
+  margin: 0 0 6px !important; font-weight: 800 !important; text-shadow: 0 1px 1px rgba(0,0,0,.3); }
+#menuPanel button:nth-of-type(2) { background: #b45309 !important; }
+#menuPanel button:nth-of-type(3) { background: #1e4e8c !important; }
+#menuPanel button:nth-of-type(4) { background: #8240b5 !important; }
+#menuPanel button:nth-of-type(5) { background: #0e7490 !important; }
+#menuPanel button:nth-of-type(6) { background: #475569 !important; }
+#menuPanel button:nth-of-type(7) { background: #a21caf !important; }
+#menuPanel button:nth-of-type(n+8) { background: #b91c1c !important; }
+#menuPanel button.on { color: #fff !important; box-shadow: inset 0 -4px 0 #facc15 !important; }
+#menuPanel hr { display: none; }
