@@ -1,0 +1,44 @@
+/* MyHealth app - v5.3 fixes (loaded last by js/app-08.js) */
+/* ===== v5.3 fixes: readable button text, bottom bar always visible, menu on the left, no scroll trap ===== */
+:root { --navh: calc(76px + env(safe-area-inset-bottom, 0px)); }
+
+/* 1. light buttons get dark green text (the white !important rule above was making them unreadable) */
+.btn-3d.btn-white, .btn-white, a.btn-white, label.btn-white {
+  color: #14532d !important; text-shadow: none !important; background: #ffffff !important; border: 1px solid #86b79a !important;
+}
+.btn-3d.btn-white.active-tab, .btn-white.active-tab, .nav-tabs .btn-white.active-tab {
+  color: #ffffff !important; background: #14532d !important; border-color: #14532d !important;
+}
+.btn-3d:disabled, .btn-3d[disabled] { opacity: .45; }
+button:disabled { cursor: default; }
+
+/* 2. bottom bar: Menu, Previous, Home, All Records. Always on screen, above every pop-up */
+.bottom-nav { position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important; z-index: 2000 !important;
+  display: flex !important; transform: none !important; }
+.bottom-nav button { color: #fff !important; }
+.bottom-nav #bnMenu { background: #0e7490 !important; }
+.bottom-nav #bnPrev { background: #475569 !important; }
+.bottom-nav button[data-target="home"] { background: #b91c1c !important; }
+.bottom-nav button[data-target="allrec"] { background: #b45309 !important; }
+.bottom-nav button:disabled { opacity: .4; }
+body { padding-bottom: calc(var(--navh) + 14px) !important; }
+#toast { bottom: calc(var(--navh) + 12px) !important; z-index: 2100; }
+#updBar { bottom: calc(var(--navh) + 10px) !important; z-index: 2050; }
+
+/* pop-ups stop above the bar instead of covering it */
+.modal-backdrop { bottom: var(--navh) !important; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+#anFull { height: calc(100vh - var(--navh)); height: calc(100dvh - var(--navh)); }
+#anFull.rot, #anFull.rot2 { width: calc(100vh - var(--navh)); width: calc(100dvh - var(--navh)); height: 100vw; height: 100dvw; }
+body.modal-open { overflow: hidden; }
+
+/* menu opens from the left, just above the bar */
+#menuPanel { position: fixed !important; top: auto !important; right: auto !important; left: 8px !important; bottom: calc(var(--navh) + 6px) !important;
+  z-index: 2010 !important; max-height: calc(100vh - var(--navh) - 90px); max-height: calc(100dvh - var(--navh) - 90px); overflow-y: auto; overscroll-behavior: contain; }
+#menuBack { z-index: 1990 !important; }
+#menuPanel button.on { color: #0b3d20 !important; }
+#mfab { display: none !important; }
+
+/* 3. scrolling: a table must never trap the finger (was overscroll-behavior: contain) */
+.table-wrap { overscroll-behavior: auto !important; touch-action: pan-x pan-y; }
+.table-wrap:not(:has(table)) { max-height: none; }
+html { scroll-padding-bottom: var(--navh); }
