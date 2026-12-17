@@ -1,0 +1,26 @@
+/* MyHealth v6.6 - compact flat buttons in light, different colours (no yellow/orange); dropdowns instead of pill rows. Loaded last. */
+html body .analysis-selector{display:none !important}
+html body #anSel,html body #arChips select{display:block !important;width:100% !important;margin:4px 0 6px !important;padding:7px 10px !important;font-size:14px !important;font-weight:700 !important;color:#264a78 !important;background:#eaf1fb !important;border:1px solid #b9cdea !important;border-radius:10px !important}
+html body #arPills{display:none !important}
+html body .bar,html body .bar:not(.chips){display:flex !important;flex-wrap:wrap !important;gap:6px !important;margin:4px 0 !important}
+html body .bar .span2,html body .btn-3d.span2{grid-column:auto !important;width:auto !important;flex:0 0 auto !important}
+html body .btn-3d,html body .bar .btn-3d,html body label.btn-3d,html body a.btn-3d{box-shadow:none !important;transform:none !important;background:#eaf1fb !important;color:#264a78 !important;border:1px solid #b9cdea !important;border-radius:10px !important;font-size:13px !important;font-weight:700 !important;padding:6px 12px !important;min-height:34px !important;width:auto !important;margin:0 !important;justify-content:center !important;text-align:center !important;line-height:1.2 !important}
+html body .btn-3d.active-tab,html body .btn-teal.active-tab{box-shadow:none !important}
+html body .btn-3d.btn-teal{background:#d9f5ef !important;color:#0b5f56 !important;border-color:#8fd9cb !important}
+html body label.btn-3d[for="fs"]{background:#dbeafe !important;color:#1e40af !important;border-color:#93c5fd !important}
+html body label.btn-3d[for="fu"]{background:#dcfce7 !important;color:#166534 !important;border-color:#86efac !important}
+html body .btn-3d[onclick*="openAll"]{background:#ede9fe !important;color:#5b21b6 !important;border-color:#c4b5fd !important}
+html body .btn-3d[onclick*="syncNow"]{background:#cffafe !important;color:#155e75 !important;border-color:#67e8f9 !important}
+html body .btn-3d[onclick*="upReread"]{background:#e0e7ff !important;color:#3730a3 !important;border-color:#a5b4fc !important}
+html body .btn-3d[onclick*="openAnFull"]{background:#d9f5ef !important;color:#0b5f56 !important;border-color:#8fd9cb !important}
+html body .btn-3d[onclick*="aiExplain"],html body .btn-3d.btn-gold{background:#fae8ff !important;color:#86198f !important;border-color:#f0abfc !important}
+html body #catAn{background:#e0f2fe !important;color:#075985 !important;border-color:#7dd3fc !important}
+html body .btn-3d[onclick*="medPop"],html body .btn-3d[onclick*="medAll(1)"]{background:#d1fae5 !important;color:#065f46 !important;border-color:#6ee7b7 !important}
+html body .btn-3d[onclick*="verifyDates"]{background:#fce7f3 !important;color:#9d174d !important;border-color:#f9a8d4 !important}
+html body .btn-3d.btn-red,html body .btn-3d[onclick*="medAll(0)"]{background:#ffe4e6 !important;color:#9f1239 !important;border-color:#fda4af !important}
+html body .btn-3d[onclick*="closeCat"]{background:#f1f5f9 !important;color:#334155 !important;border-color:#cbd5e1 !important}
+html body .dc .bar a.btn-3d[href^="tel:"]{background:#dcfce7 !important;color:#166534 !important;border-color:#86efac !important}
+html body .dc .bar a.btn-3d[target]{background:#dbeafe !important;color:#1e40af !important;border-color:#93c5fd !important}
+html body #drGo{background:#e0e7ff !important;color:#3730a3 !important;border-color:#a5b4fc !important;width:100% !important}
+html body .ai-out{background:#f5f3ff !important;border:1px solid #ddd6fe !important;border-left:4px solid #8b5cf6 !important;color:#312e81 !important}
+html body .bottom-nav button.on,html body .pill.on{box-shadow:none !important}
