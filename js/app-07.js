@@ -12,7 +12,7 @@ function renderSosLive(){const e=$('#sosLive');if(!e)return;const ms=medList().f
 function editCardField(f){const c=CF.find(q=>q[0]===f),v=prompt(c[1]+' (leave empty to follow the reports again)',card[f]||'');if(v===null)return;card.man=card.man||{};const t=v.trim();if(t)card.man[f]=t;else{delete card.man[f];card[f]=''}cardFromRecs();snap();pc();renderSosLive();fillSosQr()}
 function cardUpdateBtn(){cardFromRecs();renderSosLive();fillSosQr();toast('Emergency card checked against '+R.length+' reports')}
 
-const dispTitle=r=>{const x=X(r);return String(x.h||r.title||'').trim()||String(r.name||'').replace(/\.[^.]+$/,'').trim()||(sn(sc(r))+' – '+fd(r.date))};
+const dispTitle=r=>{const x=X(r);if(sc(r)==='rx')return 'Prescription';return String(x.h||r.title||'').trim()||String(r.name||'').replace(/\.[^.]+$/,'').trim()||(sn(sc(r))+' – '+fd(r.date))};
 var autoTried=new Set(),autoT=null;
 function autoHeads(){if(upRun||!cfg.url||!cfg.pin||!hasKey()||cfg.auto===false||sync.s!=='ok'||navigator.onLine===false)return;
  const L=R.filter(r=>((!X(r).h&&!X(r).ha)||sc(r)==='lab'&&!X(r).t&&!X(r).tq)&&!autoTried.has(r.id)).slice(0,5);if(!L.length)return;
@@ -41,7 +41,7 @@ addEventListener('popstate',()=>{if(!navReady)return;if(navIgnore>0){navIgnore--
 /* Phone back button, two layers that never fight each other:
    1) Browser history (always on): if the app does nothing special, Android walks back through the history entries pushed above.
    2) Android plugin listener (when found): handles the press itself, then syncHist() tidies the history entries. */
-var backMode='browser history',APPV='v6.4',APPD='17-12-2026'; /* BUMP APPV + APPD ON EVERY CHANGE */
+var backMode='browser history',APPV='v6.5',APPD='17-12-2026'; /* BUMP APPV + APPD ON EVERY CHANGE */
 function histInit(){try{history.replaceState({b:1},'');navReady=true;document.addEventListener('click',()=>{if(navReady&&!guarded){guarded=true;history.pushState({g:1},'')}},true)}catch(e){}}
 /* ===== Analysis full-screen popup, landscape ===== */
 var anCur='mri',anFlipped=false;
@@ -68,4 +68,4 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
   histInit();
   {const f=document.getElementById('ftTxt');if(f)f.innerHTML='App '+APPV+' · by <b>Haseeb Mirza</b> · <a href="tel:+971507256801">+971507256801</a>'}
 /* v5.2: All Records tab, dropdowns, bottom bar, menu button, soft colours and update notices live in js/app-08.js (loaded after every other script has run) */
-(function(){const s=document.createElement('script');s.src='js/app-08.js?v=64';s.onload=function(){const t=document.createElement('script');t.src='js/app-09.js?v=64';t.onload=function(){const u=document.createElement('script');u.src='js/app-10.js?v=64';document.body.appendChild(u)};document.body.appendChild(t)};document.body.appendChild(s)})();
+(function(){const s=document.createElement('script');s.src='js/app-08.js?v=65';s.onload=function(){const t=document.createElement('script');t.src='js/app-09.js?v=65';t.onload=function(){const u=document.createElement('script');u.src='js/app-10.js?v=65';u.onload=function(){const w=document.createElement('script');w.src='js/app-11.js?v=65';document.body.appendChild(w)};document.body.appendChild(u)};document.body.appendChild(t)};document.body.appendChild(s)})();
