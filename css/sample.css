@@ -1,0 +1,29 @@
+/* MyHealth v6.3 - look of the supplied sample (myhealth-mominah-mobile-revised): 18px base font, blue-tinted cards, flat teal header, blue bottom bar. Loaded after fixes.css */
+html{font-size:18px !important}
+:root{--card:#eaf4ff}
+html body{background:#f1f5f9 !important}
+html body header{background:#0f766e !important;box-shadow:0 2px 8px rgba(0,0,0,.14) !important}
+html body .card{background:#eaf4ff !important;border:1px solid #e2e8f0 !important}
+html body .dept-row{background:#eaf4ff}
+html body input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),html body select,html body textarea{background:#edf6ff !important}
+.back-row button,html body #recCat .bar>.btn-3d,html body #recAll .bar>.btn-3d:first-child,.pill,html body .analysis-selector .btn-3d{background:#edf6ff !important}
+.pill.on,html body .analysis-selector .btn-3d.btn-teal,html body .analysis-selector .btn-3d.active-tab{background:#0f766e !important;color:#fff !important}
+html body .btn-3d.btn-white,html body a.btn-white,html body label.btn-white{background:#edf6ff !important}
+html body .bottom-nav{background:#dceeff !important;border-top:2px solid #9fc5ec !important}
+html body .bottom-nav button[data-tab]{background:#c9e2fb !important;color:#36536f !important;border-radius:10px !important;margin:0 3px !important;min-width:0}
+html body .bottom-nav button[data-tab].on{background:#1769aa !important;color:#fff !important;box-shadow:0 2px 6px rgba(23,105,170,.25) !important}
+/* Home: primary diagnosis + vitals, as in the sample */
+.diagnosis-line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.66rem;font-weight:800;line-height:1.25;letter-spacing:-.25px}
+.vitals-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%}
+.vital-cell{min-width:0;padding:6px 3px;border:1px solid #b6d7f5;border-radius:8px;background:#dceeff;text-align:center}
+.vital-cell span{display:block;color:#334155;font-size:.62rem;line-height:1.15;margin-bottom:2px}
+.vital-cell strong{display:block;color:#123d68;font-size:.68rem;line-height:1.15;overflow-wrap:anywhere}
+/* Care: doctors only */
+.dr-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 10px}
+.dr-row>*{min-width:0;margin:0 !important}
+#drGo{width:100%}
+.dr-wait{padding:14px;text-align:center;color:#64748b;font-weight:700}
+.dr-note{font-size:.72rem;margin:8px 0 0}
+html body .dc{background:#edf6ff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:10px}
+html body .dc .bar{display:flex;gap:8px;flex-wrap:wrap}
+html body .dc .bar .btn-3d{flex:1 1 0;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}

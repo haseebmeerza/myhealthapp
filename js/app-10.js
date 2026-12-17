@@ -1,20 +1,23 @@
-/* MyHealth app - script part 10: v6.2 Care = doctors only (saved list + AI search anywhere), health theme, settings entry. Loaded after app-09.js */
+/* MyHealth app - script part 10: v6.3 look of the supplied sample, Care = doctors only (saved list + AI search anywhere), Menu button, diagnosis on Home only. Loaded after app-09.js */
 (function v62(){
  if(window.__v62)return;window.__v62=1;
  const Q=s=>document.querySelector(s),QA=s=>[...document.querySelectorAll(s)];
- /* ---- theme ---- */
- if(!Q('#proCss')){const l=document.createElement('link');l.id='proCss';l.rel='stylesheet';l.href='css/pro.css?v=62';document.head.appendChild(l)}
- const tc=Q('meta[name=theme-color]');if(tc)tc.setAttribute('content','#064e5b');
- /* ---- header: date as dd-mm-yyyy, settings gear (Care no longer links to Settings) ---- */
- const br=Q('header .brand');if(br)br.innerHTML=br.innerHTML.replace('31-Jul-2012','31-07-2012');
- const hr=Q('header .hdr-r');if(hr&&!Q('.hdr-gear'))hr.insertAdjacentHTML('afterbegin','<button class="hdr-gear" aria-label="Settings" onclick="closeOverlays();navigateTo(\'settings\')">&#9881;&#65039;</button>');
- /* ---- Ayat goes to the bottom of Home; Quran and Backup move into Settings ---- */
- const rh=Q('#recHome'),ayat=Q('#careAyat');if(rh&&ayat)rh.appendChild(ayat);
+ /* ---- look of the sample ---- */
+ if(!Q('#sampleCss')){const l=document.createElement('link');l.id='sampleCss';l.rel='stylesheet';l.href='css/sample.css?v=63';document.head.appendChild(l)}
+ /* ---- header as in the sample: name, date dd-mm-yyyy, Menu + SOS ---- */
+ const br=Q('header .brand');if(br){br.innerHTML=br.innerHTML.replace('31-Jul-2012','31-07-2012');const h=br.querySelector('h1');if(h&&h.textContent.indexOf('\u{1FA7A}')<0)h.textContent='\u{1FA7A} '+h.textContent}
+ const hr=Q('header .hdr-r');if(hr&&!Q('#hdrMenu'))hr.insertAdjacentHTML('afterbegin','<button id="hdrMenu" class="btn-sos-top" style="background:rgba(255,255,255,.16) !important;box-shadow:none !important" onclick="closeOverlays();navigateTo(\'settings\')">\u2630 Menu</button>');
+ /* ---- Home: only the sample's Primary Diagnosis + vitals card (no SOS strip, no diagnosis cards elsewhere) ---- */
+ const rh=Q('#recHome'),ayat=Q('#careAyat');
+ QA('.sos-banner').forEach(b=>b.remove());
+ if(rh&&!Q('#homeDx'))rh.insertAdjacentHTML('afterbegin','<div class="card" id="homeDx" style="margin-bottom:12px"><h2 style="margin:0 0 7px;font-size:1rem;display:block">&#129658; Primary Diagnosis</h2><div class="diagnosis-line">S/P Craniopharyngioma Resection (WHO Grade I)</div><h3 style="margin:8px 0 6px;font-size:.84rem;color:var(--primary-dark)">&#128200; Latest Recorded Vitals</h3><div class="vitals-row"><div class="vital-cell"><span>BP</span><strong>Not recorded</strong></div><div class="vital-cell"><span>Weight</span><strong>36.5 kg</strong></div><div class="vital-cell"><span>Height</span><strong>142 cm</strong></div></div><div class="mu" style="font-size:.66rem;margin-top:4px">Recorded: 22-06-2024 (weight/height); BP not available</div></div>');
+ /* Summary: remove the old Home cards (diagnosis, vitals, key reports) that were moved there */
+ QA('#allrec .card').forEach(c=>{if(/Confirmed Diagnosis|Latest Vitals|Key Reports/i.test((c.textContent||'').slice(0,60)))c.style.display='none'});
  const row=(ic,t,s,go)=>'<div class="dept-row" onclick="'+go+'"><div class="dept-left"><div class="dept-icon">'+ic+'</div><div class="dept-info"><strong>'+t+'</strong><small>'+s+'</small></div></div><div class="dept-right"><span class="dept-chev">&rsaquo;</span></div></div>';
  const st=Q('#settings');
  if(st&&!Q('#moreCard')){const c=document.createElement('div');c.className='card';c.id='moreCard';
-  c.innerHTML='<h2>More</h2>'+row('&#128214;','Quran verses &amp; reciters','Surah tables and audio',"navigateTo('quran')")+row('&#128190;','Backup','Download a copy of all reports',"exportBackup()");
-  st.insertBefore(c,st.children[1]||null)}
+  c.innerHTML='<h2>\u2630 Menu</h2>'+row('&#128214;','Quran verses &amp; reciters','Surah tables and audio',"navigateTo('quran')")+row('&#128190;','Backup','Download a copy of all reports',"exportBackup()");
+  st.insertBefore(c,st.children[1]||null);if(ayat)c.after(ayat)}
  const back=(id,to,label)=>{const b=Q('#'+id+' .back-row button');if(b){b.textContent=label;b.setAttribute('onclick',"navigateTo('"+to+"')")}};
  back('settings','records','\u2190 Home');back('quran','settings','\u2190 Settings');
  /* App Info shows the birth date as dd-mm-yyyy too */
