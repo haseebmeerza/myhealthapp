@@ -88,3 +88,9 @@
   .anf-body table { font-size: 0.95rem; }
   .anf-body th, .anf-body td { min-width: 84px; max-width: 460px; }
   .anf-body .bar, .anf-body .btn-3d { display: none; }
+
+/* v6.8: no flash of the old screen. The page stays hidden (green) until the final layout is ready (js adds .mh-ready); fallback shows it after 2.5 s whatever happens. */
+html { background: #d8ecdc; }
+html body { visibility: hidden; animation: mhReveal 0s linear 2.5s forwards; }
+html.mh-ready body { visibility: visible; animation: none; }
+@keyframes mhReveal { to { visibility: visible; } }

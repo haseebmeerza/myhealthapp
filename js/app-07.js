@@ -41,7 +41,7 @@ addEventListener('popstate',()=>{if(!navReady)return;if(navIgnore>0){navIgnore--
 /* Phone back button, two layers that never fight each other:
    1) Browser history (always on): if the app does nothing special, Android walks back through the history entries pushed above.
    2) Android plugin listener (when found): handles the press itself, then syncHist() tidies the history entries. */
-var backMode='browser history',APPV='v6.7',APPD='17-12-2026'; /* BUMP APPV + APPD ON EVERY CHANGE */
+var backMode='browser history',APPV='v6.8',APPD='17-12-2026'; /* BUMP APPV + APPD ON EVERY CHANGE */
 function histInit(){try{history.replaceState({b:1},'');navReady=true;document.addEventListener('click',()=>{if(navReady&&!guarded){guarded=true;history.pushState({g:1},'')}},true)}catch(e){}}
 /* ===== Analysis full-screen popup, landscape ===== */
 var anCur='mri',anFlipped=false;
@@ -68,4 +68,10 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
   histInit();
   {const f=document.getElementById('ftTxt');if(f)f.innerHTML='App '+APPV+' · by <b>Haseeb Mirza</b> · <a href="tel:+971507256801">+971507256801</a>'}
 /* v5.2: All Records tab, dropdowns, bottom bar, menu button, soft colours and update notices live in js/app-08.js (loaded after every other script has run) */
-(function(){const s=document.createElement('script');s.src='js/app-08.js?v=67';s.onload=function(){const t=document.createElement('script');t.src='js/app-09.js?v=67';t.onload=function(){const u=document.createElement('script');u.src='js/app-10.js?v=67';u.onload=function(){const w=document.createElement('script');w.src='js/app-11.js?v=67';w.onload=function(){const z=document.createElement('script');z.src='js/app-12.js?v=67';document.body.appendChild(z)};document.body.appendChild(w)};document.body.appendChild(u)};document.body.appendChild(t)};document.body.appendChild(s)})();
+(function(){
+ /* v6.8: styles and layers are all requested at once (in order), then the page is shown - no flash of the old screen */
+ [['fixCss','fixes'],['sampleCss','sample'],['lightCss','light']].forEach(([id,n])=>{if(!document.getElementById(id)){const l=document.createElement('link');l.id=id;l.rel='stylesheet';l.href='css/'+n+'.css?v=68';document.head.appendChild(l)}});
+ const show=()=>document.documentElement.classList.add('mh-ready'),L=['app-08','app-09','app-10','app-11','app-12'];
+ L.forEach((f,i)=>{const s=document.createElement('script');s.src='js/'+f+'.js?v=68';s.async=false;if(i===L.length-1){s.onload=show;s.onerror=show}document.body.appendChild(s)});
+ setTimeout(show,2500);
+})();
