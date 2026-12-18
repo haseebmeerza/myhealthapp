@@ -1,16 +1,17 @@
-/* MyHealth app - script part 13: v6.9  Search tab at the bottom: type any test, medicine or report name, get every record date-wise in one table. Loaded after app-12.js */
+/* MyHealth app - script part 13: v6.10  Search tab at the bottom: type any test, medicine or report name, get every record date-wise in one table. Loaded after app-12.js */
 (function v69(){
  if(window.__v69)return;window.__v69=1;
  const Q=s=>document.querySelector(s),QA=s=>[...document.querySelectorAll(s)];
  const nav=Q('.bottom-nav'),box=Q('.container')||document.body;
  if(!nav||Q('#srch'))return;
  const st=document.createElement('style');
- st.textContent='#srch .sr-in{display:flex;gap:8px;position:sticky;top:0;z-index:5;background:#f1f5f9;padding:8px 0}#srch .sr-in input{flex:1;min-width:0;padding:11px 12px;font-size:1rem;border:1.5px solid #15803d;border-radius:8px;background:#fff;outline:none}#srch .sr-in button{padding:0 14px;border:0;border-radius:8px;background:#e2e8f0;font-size:1rem}#srch .sr-n{font-size:.78rem;color:#64748b;margin:4px 0}#srch td.H{color:#b91c1c;font-weight:700}#srch td.L{color:#b45309;font-weight:700}#srch .sr-t{font-size:.72rem;color:#64748b;display:block}#srch table{width:100%}';
+ st.textContent='html body .bottom-nav{display:grid !important;grid-template-columns:repeat(5,1fr) !important;gap:5px !important;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px)) !important;background:#eef8f0 !important}html body .bottom-nav button[data-tab]{background:#fff !important;border:1.5px solid #86b99a !important;border-radius:10px !important;font-size:12px !important;font-weight:800 !important;color:#14532d !important;white-space:nowrap;min-width:0;min-height:50px !important;padding:4px 1px !important}html body .bottom-nav button[data-tab].on{background:#15803d !important;border-color:#15803d !important;color:#fff !important}#srch .sr-in{display:flex;gap:8px;position:sticky;top:0;z-index:5;background:#f1f5f9;padding:8px 0}#srch .sr-in input{flex:1;min-width:0;padding:11px 12px;font-size:1rem;border:1.5px solid #15803d;border-radius:8px;background:#fff;outline:none}#srch .sr-in button{padding:0 14px;border:0;border-radius:8px;background:#e2e8f0;font-size:1rem}#srch .sr-n{font-size:.78rem;color:#64748b;margin:4px 0}#srch td.H{color:#b91c1c;font-weight:700}#srch td.L{color:#b45309;font-weight:700}#srch .sr-t{font-size:.72rem;color:#64748b;display:block}#srch table{width:100%}';
  document.head.appendChild(st);
  const sec=document.createElement('section');sec.id='srch';sec.className='page-section';
  sec.innerHTML='<div class="sr-in"><input id="srQ" type="search" placeholder="Search test, medicine or report name" autocomplete="off" enterkeyhint="search"><button type="button" id="srX" aria-label="Clear">✕</button></div><div id="srOut"></div>';
  box.appendChild(sec);
  const b=document.createElement('button');b.dataset.tab='search';b.setAttribute('onclick',"closeOverlays();navigateTo('srch')");b.innerHTML='<span class="i">🔍</span>Search';
+ {const cb=nav.querySelector('button[data-tab="care"]');if(cb&&cb.lastChild&&cb.lastChild.nodeType===3)cb.lastChild.nodeValue='Drs'}
  const bs=nav.querySelectorAll('button');if(bs.length>=2)nav.insertBefore(b,bs[2]);else nav.appendChild(b);
  const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g,' ').trim();
  const typeOf=r=>{const k=sc(r),c=(window.CATS||[]).find(i=>i[0]===k);return c?c[2]:'Report'};
