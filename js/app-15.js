@@ -3,7 +3,7 @@
  if(window.__v612)return;window.__v612=1;
  const Q=s=>document.querySelector(s),QA=s=>[...document.querySelectorAll(s)];
  const nav=Q('.bottom-nav'),box=Q('.container')||document.body;
- const iso=d=>/^\d{4}-\d\d-\d\d/.test(d||'')?String(d).slice(0,10):'';
+ const iso=d=>{d=String(d||'').trim();let m=/^(\d{4})-(\d\d)-(\d\d)/.exec(d);if(m)return m[1]+'-'+m[2]+'-'+m[3];m=/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/.exec(d);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):''};
  const DAY=86400000;
 
  /* ---------- styles ---------- */
@@ -49,13 +49,13 @@
   return latest(L)};
  /* test, why, repeat every N months, how often (text), basis, finder */
  const T=[
-  ['🧲 Brain MRI (pituitary / sella)','Check for regrowth or cyst change',12,'every 12 months now (6-monthly for the first 3 years after surgery); keep going at least 5 years, up to 10 if any tumour was left','G',()=>catLast('mri')],
-  ['🩺 Endocrinologist review + prescription','Hormone doses, growth, puberty',6,'every 6 months (lifelong)','G',()=>catLast('rx')],
+  ['🧲 Brain MRI (pituitary / sella)','Check for regrowth or cyst change',12,'every 12 months now (6-monthly for the first 3 years after surgery); keep going at least 5 years, up to 10 if any tumour was left','G',()=>catLast('mri')||txtLast(/\bmri\b|magnetic resonance/i)],
+  ['🩺 Endocrinologist review + prescription','Hormone doses, growth, puberty',6,'every 6 months (lifelong)','G',()=>catLast('rx')||txtLast(/prescription/i)],
   ['🧪 Free T4 (thyroid)','TSH is not reliable after pituitary surgery',6,'every 6 months','G',()=>labLast(/free\s*t4|\bft4\b|free thyroxine|thyroxine.*free/i)],
   ['🧪 Serum sodium','Diabetes insipidus / water balance',6,'at least every 6 months, sooner if unwell or doses change','G',()=>labLast(/^(serum\s)?sodium|^na\b|^na\+/i)],
   ['🧪 IGF-1','Growth hormone dose check',12,'every 6–12 months while on growth hormone','P',()=>labLast(/igf/i)],
   ['🧪 LH, FSH, Estradiol','Puberty / hormone check',12,'every 12 months (endocrinologist decides)','P',()=>labLast(/\blh\b|luteinizing|\bfsh\b|follicle|estradiol|oestradiol|\be2\b/i)],
-  ['👁️ Eye: vision, visual fields, OCT','Optic nerve and field (bitemporal) follow-up',6,'every 6 months','G',()=>catLast('eye')],
+  ['👁️ Eye: vision, visual fields, OCT','Optic nerve and field (bitemporal) follow-up',6,'every 6 months','G',()=>catLast('eye')||txtLast(/\boct\b|visual field|perimetry|ophthalm/i)],
   ['📏 Height, weight, BMI, BP','Growth chart and weight gain watch',6,'every 3–6 months at clinic','P',growthLast],
   ['🧪 Sugar (HbA1c / glucose) and cholesterol','Weight gain, diabetes and lipid risk',12,'every 12 months','P',()=>labLast(/hba1c|a1c|glucose|^fbs|^fbg|cholesterol|^ldl|triglycerid/i)],
   ['🦴 Bone age X-ray (hand / wrist)','Growth and puberty planning',12,'every 12 months while growing','P',()=>txtLast(/bone age|skeletal (age|matur)|greulich|\bhand\b.*\bwrist\b|left hand/i)],
@@ -76,18 +76,15 @@
   return rows}
  function renderDue(){
   const s=Q('#due');if(!s)return;
-  const rows=build(),od=rows.filter(r=>r.cls==='od'),sn=rows.filter(r=>r.cls==='sn');
-  const chip=(r,c)=>'<span class="dchip'+(c?' '+c:'')+'">'+esc(r.n.replace(/^\S+\s/,''))+'</span>';
+  const rows=build().filter(r=>r.cls!=='ok');
   let h='<div class="card"><h2>⏰ Due Test</h2>';
-  h+=od.length||sn.length
-   ?'<div class="dchips">'+od.map(r=>chip(r,'')).join('')+sn.map(r=>chip(r,'sn')).join('')+'</div><div class="nb" style="margin-top:4px">'+(od.length?od.length+' due now':'')+(od.length&&sn.length?' · ':'')+(sn.length?sn.length+' due within 30 days':'')+'</div>'
-   :'<p style="margin:4px 0;color:#15803d;font-weight:700">Everything is up to date.</p>';
-  h+='<div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>Test</th><th>Last · Next due</th><th>Status</th></tr></thead><tbody>'
-   +rows.map(r=>'<tr class="'+r.cls+'"><td><b>'+esc(r.n)+'</b><small>'+esc(r.why)+'</small><small style="color:#334155">Repeat: '+esc(r.how)+'</small></td>'
-    +'<td style="white-space:nowrap">'+(r.last?'<a class="doc-link" onclick="openRec(\''+esc(r.last.id)+'\')">'+fd(r.last.d)+'</a>':'No report')+'<small>Next: '+(r.due?fd(r.due):'now')+'</small></td>'
-    +'<td class="s-'+r.cls+'">'+esc(r.st)+'</td></tr>').join('')
-   +'</tbody></table></div>'
-   +'<div class="nb">Schedule follows international guidance for childhood craniopharyngioma: SIOP PODC 2023 (6-monthly clinical, MRI, eye and endocrine checks), UK national paediatric guideline (lifelong endocrine follow-up, MRI interval set by the team, neuropsychology until adulthood) and SIOPE-ESCP (MRI at least 5 years, up to 10 if partly removed). Sugar, cholesterol, bone age, bone density and IGF-1 intervals are usual endocrine practice, not fixed by the guidelines. <b>Dates are counted from the report date in this app</b>: if a test was done but not uploaded, upload it and the list updates. Her doctors decide the real timing.</div></div>';
+  if(!rows.length)h+='<p style="margin:6px 0;color:#15803d;font-weight:700">Everything is up to date.</p>';
+  else h+='<div class="table-wrap"><table><thead><tr><th>Test</th><th>Latest report</th><th>Due date</th></tr></thead><tbody>'
+   +rows.map(r=>'<tr><td><b>'+esc(r.n.replace(/^\S+\s/,''))+'</b></td>'
+    +'<td style="white-space:nowrap">'+(r.last?'<a class="doc-link" onclick="openRec(\''+esc(r.last.id)+'\')">'+fd(r.last.d)+'</a>':'—')+'</td>'
+    +'<td style="white-space:nowrap" class="s-'+r.cls+'">'+(r.due?fd(r.due):'Now')+'</td></tr>').join('')
+   +'</tbody></table></div>';
+  h+='<div class="nb">Per international craniopharyngioma follow-up guidance; her doctors decide the real timing. A test leaves this list when a newer report is added.</div></div>';
   s.innerHTML=h}
 
  /* ---------- bottom bar: Home, Record, Search, Drs, Due Test ---------- */
