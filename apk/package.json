@@ -2,6 +2,9 @@
   "name": "myhealthapp-apk",
   "version": "1.0.0",
   "private": true,
+  "scripts": {
+    "postinstall": "(python3 -m pip install --break-system-packages pillow && python3 make-icons.py) || echo icon step skipped"
+  },
   "dependencies": {
     "@capacitor/android": "^6.1.0",
     "@capacitor/app": "^6.0.0",
