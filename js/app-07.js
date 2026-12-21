@@ -41,7 +41,7 @@ addEventListener('popstate',()=>{if(!navReady)return;if(navIgnore>0){navIgnore--
 /* Phone back button, two layers that never fight each other:
    1) Browser history (always on): if the app does nothing special, Android walks back through the history entries pushed above.
    2) Android plugin listener (when found): handles the press itself, then syncHist() tidies the history entries. */
-var backMode='browser history',APPV='v6.15',APPD='21-12-2026'; /* BUMP APPV + APPD ON EVERY CHANGE */
+var backMode='browser history',APPV='v6.16',APPD='21-12-2026'; /* BUMP APPV + APPD ON EVERY CHANGE */
 function histInit(){try{history.replaceState({b:1},'');navReady=true;document.addEventListener('click',()=>{if(navReady&&!guarded){guarded=true;history.pushState({g:1},'')}},true)}catch(e){}}
 /* ===== Analysis full-screen popup, landscape ===== */
 var anCur='mri',anFlipped=false;
@@ -71,7 +71,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 (function(){
  /* v6.8: styles and layers are all requested at once (in order), then the page is shown - no flash of the old screen */
  [['fixCss','fixes'],['sampleCss','sample'],['lightCss','light']].forEach(([id,n])=>{if(!document.getElementById(id)){const l=document.createElement('link');l.id=id;l.rel='stylesheet';l.href='css/'+n+'.css?v=68';document.head.appendChild(l)}});
- const show=()=>document.documentElement.classList.add('mh-ready'),L=['app-08','app-09','app-10','app-11','app-12','app-13','app-14','app-15','app-16','app-17'];
- L.forEach((f,i)=>{const s=document.createElement('script');s.src='js/'+f+'.js?v=615';s.async=false;if(i===L.length-1){s.onload=show;s.onerror=show}document.body.appendChild(s)});
+ const show=()=>document.documentElement.classList.add('mh-ready'),L=['app-08','app-09','app-10','app-11','app-12','app-13','app-14','app-15','app-16','app-17','app-18'];
+ L.forEach((f,i)=>{const s=document.createElement('script');s.src='js/'+f+'.js?v=616';s.async=false;if(i===L.length-1){s.onload=show;s.onerror=show}document.body.appendChild(s)});
  setTimeout(show,2500);
 })();
