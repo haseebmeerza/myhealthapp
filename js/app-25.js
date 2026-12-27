@@ -22,3 +22,20 @@ function tidy(){
 const rs=window.renderSettings;window.renderSettings=function(){const v=rs.apply(this,arguments);try{tidy()}catch(e){console.error(e)}return v};
 const body=Q('#setBody');if(body)new MutationObserver(()=>{try{tidy()}catch(e){console.error(e)}}).observe(body,{childList:true,subtree:true});
 })();
+/* Bottom bar: small icons; the tapped button grows a little and turns light green, the others fade */
+(function(){
+if(window.__navPick)return;window.__navPick=1;
+const N='html body .bottom-nav.bottom-nav.bottom-nav',B=N+' button[data-tab]';
+const st=document.createElement('style');
+st.textContent=B+'{background:#fff !important;color:#14532d !important;border:1px solid #cfe3d5 !important;transform:none !important;transition:transform .2s,opacity .2s}'
++B+' .i{width:26px !important;height:26px !important;border-radius:8px !important;box-shadow:inset 0 0 0 20px #15803d !important}'
++B+' .i svg{width:16px !important;height:16px !important}'
++N+'.sel button[data-tab]{opacity:.55 !important}'
++N+'.sel button[data-tab].pick{opacity:1 !important;transform:scale(1.08) !important;background:#dcfce7 !important;border-color:#16a34a !important}';
+document.head.appendChild(st);
+const clear=n=>{n.classList.remove('sel');n.querySelectorAll('.pick').forEach(x=>x.classList.remove('pick'))};
+document.addEventListener('click',e=>{const b=e.target.closest('.bottom-nav button[data-tab]');if(!b)return;
+ const n=b.closest('.bottom-nav'),on=!b.classList.contains('pick');clear(n);if(on){b.classList.add('pick');n.classList.add('sel')}},true);
+/* leaving the picked page another way (back button, menu) removes the fade */
+new MutationObserver(m=>m.forEach(r=>{const t=r.target;if(t.matches('.bottom-nav button[data-tab].on:not(.pick)')&&!String(r.oldValue).split(' ').includes('on')){const n=t.closest('.bottom-nav');if(n.querySelector('.pick'))clear(n)}})).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class'],attributeOldValue:true});
+})();
