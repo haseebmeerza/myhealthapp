@@ -39,3 +39,31 @@ document.addEventListener('click',e=>{const b=e.target.closest('.bottom-nav butt
 /* leaving the picked page another way (back button, menu) removes the fade */
 new MutationObserver(m=>m.forEach(r=>{const t=r.target;if(t.matches('.bottom-nav button[data-tab].on:not(.pick)')&&!String(r.oldValue).split(' ').includes('on')){const n=t.closest('.bottom-nav');if(n.querySelector('.pick'))clear(n)}})).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class'],attributeOldValue:true});
 })();
+/* No blue anywhere: blue and purple colours become green. Red warnings stay red */
+(function(){
+if(window.__noBlue)return;window.__noBlue=1;
+const fix=v=>v.replace(/rgba?\(([^)]+)\)|#([0-9a-f]{6}|[0-9a-f]{3})\b/gi,(m,c,h)=>{
+ let p;if(h){if(h.length===3)h=h.replace(/./g,'$&$&');p=[0,2,4].map(i=>parseInt(h.substr(i,2),16))}else p=c.split(/[ ,\/]+/).map(Number);
+ const [r,g,b,a=1]=p,l=(r+g+b)/3;
+ if(!(b>g+6&&b>r-20&&(l>190?b>r+10:Math.max(r,g,b)-Math.min(r,g,b)>60)))return m;
+ const n=l>190?'238,248,240':l<80?'20,83,45':'21,128,61';return 'rgba('+n+','+a+')'});
+const paint=s=>{for(const k of ['background','background-color','background-image','color','border-color','border-top-color','border-bottom-color','border-left-color','fill','stroke','box-shadow','outline-color']){const v=s.getPropertyValue(k);if(!v)continue;const n=fix(v);if(n!==v)s.setProperty(k,n,s.getPropertyPriority(k))}};
+const rules=l=>{for(const r of l){if(r.style)paint(r.style);if(r.cssRules)rules(r.cssRules)}};
+const sheets=()=>{for(const s of document.styleSheets){try{rules(s.cssRules)}catch(e){}}};
+const inline=()=>document.querySelectorAll('[style]').forEach(e=>paint(e.style));
+let t=0;const all=()=>{clearTimeout(t);t=setTimeout(()=>{sheets();inline()},60)};
+sheets();inline();addEventListener('load',all);setTimeout(all,1500);
+new MutationObserver(all).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style']});
+})();
+/* Every other button group: the pressed button grows a little and its neighbours fade, then all return */
+(function(){
+if(window.__pressFx)return;window.__pressFx=1;
+const st=document.createElement('style');
+st.textContent='html body .rbtn.rbtn .ri,html body .dept-row.dept-row .dept-icon{box-shadow:inset 0 0 0 30px #15803d !important}.fx-g>*{transition:transform .2s,opacity .2s}.fx-g>*{opacity:.55 !important}.fx-g>.fx-on{opacity:1 !important;transform:scale(var(--fx)) !important}';
+document.head.appendChild(st);
+const S='button,.rbtn,.dept-row';let timer=0,g=null,b=null;
+const off=()=>{clearTimeout(timer);if(g){g.classList.remove('fx-g');b.classList.remove('fx-on')}g=b=null};
+document.addEventListener('pointerdown',e=>{const x=e.target.closest(S);off();if(!x||x.closest('.bottom-nav'))return;
+ g=x.parentElement;b=x;x.style.setProperty('--fx',x.offsetWidth>200?'1.03':'1.08');g.classList.add('fx-g');x.classList.add('fx-on');timer=setTimeout(off,600)},true);
+document.addEventListener('pointercancel',off,true);
+})();
