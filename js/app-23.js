@@ -22,3 +22,5 @@ st.textContent='#record #depBtn{background:#14532d !important;border-color:#1453
 document.head.appendChild(st);
 total();
 })();
+/* v6.28 layer: loaded after every other script */
+(function(){const go=()=>{const s=document.createElement('script');s.src='js/app-27.js?v=628';document.body.appendChild(s)};document.readyState==='complete'?go():addEventListener('load',go)})();
