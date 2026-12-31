@@ -23,4 +23,4 @@ document.head.appendChild(st);
 total();
 })();
 /* v6.28 layer: loaded after every other script */
-(function(){const go=()=>['app-27.js?v=628','app-28.js?v=629','app-29.js?v=630'].forEach(f=>{const s=document.createElement('script');s.src='js/'+f;s.async=false;document.body.appendChild(s)});document.readyState==='complete'?go():addEventListener('load',go)})();
+(function(){const go=()=>['app-27.js?v=628','app-28.js?v=629','app-29.js?v=630','app-30.js?v=631'].forEach(f=>{const s=document.createElement('script');s.src='js/'+f;s.async=false;document.body.appendChild(s)});document.readyState==='complete'?go():addEventListener('load',go)})();
